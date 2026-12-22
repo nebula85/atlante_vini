@@ -1,176 +1,1060 @@
-<!doctype html>
-<html lang="it">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Atlante Sommelier — Atlante dei vini</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
-  <style>
-    :root{
-      color-scheme:light;
-      --bg:#f4f1f2; --paper:#fffdfd; --fg:#24161c; --muted:#6e5a63; --line:#e1d6db;
-      --wine:#7a1f3d; --white:#a8832a; --rose:#c25a78; --sparkle:#3f6f7a; --sweet:#b8661f;
-      --chip:#efe5e9; --eff:#6f9a2a; --cons:#7d4f8f; --qual:#c9466b; --band:#4b5560;
-      --display:"Bodoni Moda",Didot,"Times New Roman",serif;
-      --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-      --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
-    }
-    @media (prefers-color-scheme:dark){
-      :root:not([data-theme="light"]){
-        --bg:#161013; --paper:#20181c; --fg:#f0e7eb; --muted:#ad98a2; --line:#3a2c33;
-        --wine:#e27c9c; --white:#dcb75c; --rose:#ee95ae; --sparkle:#7fb6c2; --sweet:#e59a55; --chip:#2c2127;
-        --eff:#a6cf5f; --cons:#c39ad3; --qual:#ee86a3; --band:#9aa6b2; color-scheme:dark;
-      }
-    }
-    :root[data-theme="dark"]{
-      --bg:#161013; --paper:#20181c; --fg:#f0e7eb; --muted:#ad98a2; --line:#3a2c33;
-      --wine:#e27c9c; --white:#dcb75c; --rose:#ee95ae; --sparkle:#7fb6c2; --sweet:#e59a55; --chip:#2c2127;
-      --eff:#a6cf5f; --cons:#c39ad3; --qual:#ee86a3; --band:#9aa6b2; color-scheme:dark;
-    }
-    *{box-sizing:border-box}
-    html{scroll-padding-top:calc(16px + env(safe-area-inset-top,0px))}
-    body{
-      margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); font-size:15px; line-height:1.5;
-      padding:20px max(16px,env(safe-area-inset-left,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));
-      overflow-x:clip;
-    }
-    img{max-width:100%}
-    [hidden]:not([hidden=until-found i]){display:none!important}
-    .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-    header{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--fg);padding-bottom:14px}
-    .toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--wine)}
-    h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,7vw,58px);line-height:1;margin:0;text-wrap:balance}
-    h1 i{font-weight:500;color:var(--wine)}
-    .sub{color:var(--muted);max-width:62ch;margin:0}
-    .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
-    .legend span{display:inline-flex;align-items:center;gap:6px}
-    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-    .t-R{background:var(--wine)}.t-B{background:var(--white)}.t-Ro{background:var(--rose)}.t-S{background:var(--sparkle)}.t-D{background:var(--sweet)}
-    .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .tools input{flex:1 1 220px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--fg)}
-    button{font:inherit;cursor:pointer}
-    .btn{padding:10px 14px;border-radius:8px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);font-weight:600}
-    .btn.ghost{background:transparent;color:var(--fg)}
-    .btn.small{padding:4px 10px;font-size:12px}
-    button:focus-visible,input:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
-    .regions{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-    .regions button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--fg);padding:7px 12px;border-radius:999px;font-size:13px;white-space:nowrap}
-    .regions button[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
-    .rhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
-    .rhead h2{font-family:var(--display);font-size:clamp(28px,5vw,40px);margin:0;font-weight:500}
-    .counts{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-    .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto}
-    .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 14px;color:var(--muted);font-weight:600;white-space:nowrap}
-    .tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--wine)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-    .card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
-    .card h3{font-family:var(--display);font-size:20px;line-height:1.15;margin:0;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
-    .card h3 .dot{transform:translateY(-2px)}
-    .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
-    .v{font-weight:600}.c{color:var(--fg);font-size:14px}
-    .chips{display:flex;flex-wrap:wrap;gap:5px}
-    .chips span{background:var(--chip);border-radius:4px;padding:2px 7px;font-size:12.5px}
-    .reg{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--wine)}
-    .doclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 20px}
-    .doclist div{padding:9px 0;border-bottom:1px dashed var(--line);min-width:0}
-    .doclist b{font-family:var(--display);font-weight:500;font-size:17px;display:block}
-    .doclist small{color:var(--muted);font-size:13px}
-    .empty{color:var(--muted);font-style:italic;padding:12px 0}
-    .note{font-size:12.5px;color:var(--muted);border-left:2px solid var(--wine);padding-left:10px}
-    .flash{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:14px;min-height:300px}
-    .flash .q{font-family:var(--display);font-size:clamp(26px,5vw,38px);line-height:1.1}
-    .flash .ans{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
-    .frow{display:flex;gap:8px;flex-wrap:wrap}.score{font-family:var(--mono);font-size:12px;color:var(--muted)}
-    .bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--chip);border-radius:6px;padding:10px 12px}
-    .bal h4{margin:0 0 4px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
-    .bal .m h4{color:var(--sweet)}.bal .d h4{color:var(--sparkle)}
-    .mt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;font-size:12px;min-width:0}
-    .mt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .mt small{grid-column:1/-1;font-size:11.5px;color:var(--fg);margin:-1px 0 3px}
-    .pips{display:inline-flex;gap:2px}.pips i{width:7px;height:7px;border-radius:50%;border:1px solid var(--muted)}
-    .m .pips i.on{background:var(--sweet);border-color:var(--sweet)}.d .pips i.on{background:var(--sparkle);border-color:var(--sparkle)}
-    .mt .na{font-size:11px;color:var(--muted);font-style:italic}
-    .stack{display:flex;flex-direction:column;gap:14px}
-    .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--fg);border-radius:8px;overflow:hidden;align-self:flex-start;max-width:100%}
-    .seg button{border:0;background:transparent;color:var(--fg);padding:9px 14px;font-weight:600;font-size:13.5px}
-    .seg button+button{border-left:1px solid var(--fg)}
-    .seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-    .rnote{margin:0;font-size:14px;max-width:75ch;color:var(--muted);border-left:2px solid var(--wine);padding-left:12px}
-    .qhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-    .prog{height:3px;background:var(--line);border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;background:var(--wine)}
-    .qq{font-family:var(--display);font-size:clamp(20px,4vw,26px);line-height:1.25;text-wrap:balance}
-    .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
-    .opt{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:12px 14px;font-size:14.5px;min-width:0}
-    .opt:not([disabled]):hover{border-color:var(--wine)}
-    .opt.ok{border-color:var(--sparkle);background:color-mix(in srgb,var(--sparkle) 16%,var(--bg));font-weight:600}
-    .opt.ko{border-color:var(--wine);background:color-mix(in srgb,var(--wine) 14%,var(--bg));text-decoration:line-through}
-    .opt[disabled]{cursor:default}
-    .exp{margin:0;font-size:14px}
-    .ais{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
-    .ar{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;font-size:13.5px}
-    .ar>span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--wine)}
-    .serv{display:grid;gap:6px;font-size:13.5px;border-top:1px dashed var(--line);padding-top:8px}
-    .wlist{display:flex;flex-direction:column}.wlist div{padding:7px 0;border-bottom:1px dashed var(--line)}.wlist b{display:block;font-weight:600;font-size:14px}.wlist small{color:var(--muted)}
-    .known h3::after{content:"✓";color:var(--sparkle);font-family:var(--body);font-size:14px}
-    .sch{display:flex;flex-direction:column;gap:14px}
-    .sez{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
-    .sez>h3{margin:0;padding:8px 14px;background:var(--band);color:var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-    .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-    .par{padding:10px 14px;border-top:1px solid var(--line);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
-    .par h4{margin:0;font-family:var(--display);font-size:18px;font-weight:500}
-    .par h4 em{font-family:var(--body);font-style:normal;font-size:11px;color:var(--muted);margin-left:6px}
-    .par ol,.par ul{margin:0;padding-left:20px;font-size:14px}
-    .par p{margin:0;font-size:12.5px;color:var(--muted)}
-    .par.eff{box-shadow:inset 4px 0 0 var(--eff)}.par.cons{box-shadow:inset 4px 0 0 var(--cons)}.par.qual,.par.qual2{box-shadow:inset 4px 0 0 var(--qual)}
-    .grp{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}.grp.m{color:var(--sweet)}.grp.d{color:var(--sparkle)}
-    .slots{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;border:1px dashed var(--line);border-radius:8px}
-    .slots span{background:var(--fg);color:var(--bg);border-radius:6px;padding:5px 9px;font-size:13.5px}
-    .slots span.ok{background:var(--sparkle)}.slots span.ko{background:var(--wine)}
-    .pool{display:flex;flex-wrap:wrap;gap:6px}
-    .pool button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:7px 11px;font-size:14px}
-    .pool button[disabled]{opacity:.3}.pool button.sel{background:var(--fg);color:var(--bg)}
-    .sol{font-size:14px}.sol b{color:var(--sparkle)}
-    @media (max-width:600px){.bal{grid-template-columns:1fr}}
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="toprow">
-        <span class="eyebrow">Ripasso esame sommelier · Italia · Francia</span>
-        <button class="btn ghost small" id="themeToggle" type="button">Tema auto</button>
-      </div>
-      <h1>Atlante <i>dei vini</i></h1>
-      <p class="sub">Regione per regione, in Italia e in Francia: denominazioni principali, uvaggi, scheda AIS, servizio, abbinamento, elenchi DOC/AOC, vitigni, flashcard, quiz e degustazione alla cieca.</p>
-      <div class="legend">
-        <span><i class="dot t-R"></i>Rosso</span><span><i class="dot t-B"></i>Bianco</span><span><i class="dot t-Ro"></i>Rosato</span><span><i class="dot t-S"></i>Spumante</span><span><i class="dot t-D"></i>Dolce/passito</span>
-      </div>
-    </header>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Cerca vino, vitigno o sentore (es. Aglianico, catrame, Glera)" aria-label="Cerca">
-      <div class="seg" id="modes">
-        <button data-m="atlas">Atlante</button>
-        <button data-m="scheda">Scheda AIS</button>
-        <button data-m="flash">Flashcard</button>
-        <button data-m="quiz">Quiz</button>
-      </div>
-    </div>
-    <div class="seg" id="country" aria-label="Paese"></div>
-    <nav class="regions" id="regions" aria-label="Regioni"></nav>
-    <main id="main"></main>
-    <p class="note">Dati da disciplinari e cahiers des charges (aggiornamento 2025). Per sottozone e menzioni ufficiali verifica sempre i disciplinari.</p>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Atlante Sommelier</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: etichetta di bottiglia — testata in Bodoni, regioni come indice, schede come retro-etichette */
+:root{
+  --bg:#f4f1f2; --paper:#fffdfd; --fg:#24161c; --muted:#6e5a63; --line:#e1d6db;
+  --wine:#7a1f3d; --white:#a8832a; --rose:#c25a78; --sparkle:#3f6f7a; --sweet:#b8661f;
+  --chip:#efe5e9;
+  --display:"Bodoni Moda",Didot,"Times New Roman",serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#161013; --paper:#20181c; --fg:#f0e7eb; --muted:#ad98a2; --line:#3a2c33;
+  --wine:#e27c9c; --white:#dcb75c; --rose:#ee95ae; --sparkle:#7fb6c2; --sweet:#e59a55; --chip:#2c2127; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#161013; --paper:#20181c; --fg:#f0e7eb; --muted:#ad98a2; --line:#3a2c33;
+  --wine:#e27c9c; --white:#dcb75c; --rose:#ee95ae; --sparkle:#7fb6c2; --sweet:#e59a55; --chip:#2c2127; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--fg);padding-bottom:14px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--wine)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,7vw,58px);line-height:1;margin:0;text-wrap:balance}
+h1 i{font-weight:500;color:var(--wine)}
+.sub{color:var(--muted);max-width:62ch;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.t-R{background:var(--wine)}.t-B{background:var(--white)}.t-Ro{background:var(--rose)}.t-S{background:var(--sparkle)}.t-D{background:var(--sweet)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools input{flex:1 1 220px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--fg)}
+button{font:inherit;cursor:pointer}
+.btn{padding:10px 14px;border-radius:8px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);font-weight:600}
+.btn.ghost{background:transparent;color:var(--fg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.regions{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.regions button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--fg);padding:7px 12px;border-radius:999px;font-size:13px;white-space:nowrap}
+.regions button[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.rhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.rhead h2{font-family:var(--display);font-size:clamp(28px,5vw,40px);margin:0;font-weight:500}
+.counts{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 14px;color:var(--muted);font-weight:600}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--wine)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{font-family:var(--display);font-size:20px;line-height:1.15;margin:0;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.card h3 .dot{transform:translateY(-2px)}
+.lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.v{font-weight:600}
+.c{color:var(--fg);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{background:var(--chip);border-radius:4px;padding:2px 7px;font-size:12.5px}
+.reg{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--wine)}
+.doclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 20px}
+.doclist div{padding:9px 0;border-bottom:1px dashed var(--line);min-width:0}
+.doclist b{font-family:var(--display);font-weight:500;font-size:17px;display:block}
+.doclist small{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);font-style:italic;padding:12px 0}
+.note{font-size:12.5px;color:var(--muted);border-left:2px solid var(--wine);padding-left:10px}
+/* flashcard */
+.flash{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:14px;min-height:300px}
+.flash .q{font-family:var(--display);font-size:clamp(26px,5vw,38px);line-height:1.1}
+.flash .ans{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.frow{display:flex;gap:8px;flex-wrap:wrap}
+.score{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--chip);border-radius:6px;padding:10px 12px}
+.bal h4{margin:0 0 4px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.bal .m h4{color:var(--sweet)}.bal .d h4{color:var(--sparkle)}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;font-size:12px;min-width:0}
+.mt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pips{display:inline-flex;gap:2px}
+.pips i{width:7px;height:7px;border-radius:50%;border:1px solid var(--muted)}
+.m .pips i.on{background:var(--sweet);border-color:var(--sweet)}
+.d .pips i.on{background:var(--sparkle);border-color:var(--sparkle)}
+.mt .na{font-size:11px;color:var(--muted);font-style:italic}
+.stack{display:flex;flex-direction:column;gap:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--fg);border-radius:8px;overflow:hidden;align-self:flex-start;max-width:100%}
+.seg button{border:0;background:transparent;color:var(--fg);padding:9px 14px;font-weight:600;font-size:13.5px}
+.seg button+button{border-left:1px solid var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.rnote{margin:0;font-size:14px;max-width:75ch;color:var(--muted);border-left:2px solid var(--wine);padding-left:12px}
+.btn.small{padding:2px 8px;font-size:12px}
+.qhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.prog{height:3px;background:var(--line);border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;background:var(--wine)}
+.qq{font-family:var(--display);font-size:clamp(20px,4vw,26px);line-height:1.25;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:12px 14px;font-size:14.5px;min-width:0}
+.opt:not([disabled]):hover{border-color:var(--wine)}
+.opt.ok{border-color:var(--sparkle);background:color-mix(in srgb,var(--sparkle) 16%,var(--bg));font-weight:600}
+.opt.ko{border-color:var(--wine);background:color-mix(in srgb,var(--wine) 14%,var(--bg));text-decoration:line-through}
+.opt[disabled]{cursor:default}
+.exp{margin:0;font-size:14px}
+.ais{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
+.ar{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;font-size:13.5px}
+.ar>span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--wine)}
+.serv{display:grid;gap:6px;font-size:13.5px;border-top:1px dashed var(--line);padding-top:8px}
+.wlist{display:flex;flex-direction:column}.wlist div{padding:7px 0;border-bottom:1px dashed var(--line)}.wlist b{display:block;font-weight:600;font-size:14px}.wlist small{color:var(--muted)}
+.known h3::after{content:"✓";color:var(--sparkle);font-family:var(--body);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.card,.flash{transition:border-color .15s}.card:hover{border-color:var(--wine)}}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Ripasso esame sommelier · Italia · Francia</span>
+  <h1>Atlante <i>dei vini</i></h1>
+  <p class="sub">Regione per regione, in Italia e in Francia: le denominazioni principali con uvaggio, caratteristiche e scheda di degustazione AIS (esame visivo, olfattivo, gusto-olfattivo), servizio e abbinamento; gli elenchi di DOC e AOC; i vitigni da ricordare. Con flashcard, quiz, degustazione alla cieca e ripasso degli errori.</p>
+  <div class="legend">
+    <span><i class="dot t-R"></i>Rosso</span><span><i class="dot t-B"></i>Bianco</span><span><i class="dot t-Ro"></i>Rosato</span><span><i class="dot t-S"></i>Spumante</span><span><i class="dot t-D"></i>Dolce/passito</span>
   </div>
-  <script>
-    const root=document.documentElement, tBtn=document.getElementById("themeToggle");
-    let themePref=localStorage.getItem("atlante_theme")||"auto";
-    function applyTheme(){
-      if(themePref==="auto"){root.removeAttribute("data-theme");tBtn.textContent="Tema: Auto"}
-      else{root.setAttribute("data-theme",themePref);tBtn.textContent=themePref==="dark"?"Tema: Scuro":"Tema: Chiaro"}
-    }
-    tBtn.onclick=()=>{themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";localStorage.setItem("atlante_theme",themePref);applyTheme()};
-    applyTheme();
-  </script>
-  <!-- Incolla qui i blocchi const R, MD, F, TQ, SV, SCH e la logica JS del file sia_sito.docx senza window.__EMBED -->
-</body>
-</html>
+  <p class="sub" style="font-size:13px">Termini della scheda analitico-descrittiva AIS. <b>Morbidezze</b> = Dolcezza, Alcolicità, Rotondità; <b>durezze</b> = Acidità, Tannicità, Sapidità. I pallini (1–5) indicano il profilo tipico della denominazione o del vino da quel vitigno in purezza.</p>
+</header>
+
+<div class="tools">
+  <input id="q" type="search" placeholder="Cerca vino, vitigno o sentore (es. Aglianico, catrame, Glera)" aria-label="Cerca">
+  <div class="seg" id="modes"><button data-m="atlas">Atlante</button><button data-m="flash">Flashcard</button><button data-m="quiz">Quiz</button></div>
+</div>
+
+<div class="seg" id="country" aria-label="Paese"></div>
+<nav class="regions" id="regions" aria-label="Regioni"></nav>
+<main id="main"></main>
+<p class="note">Dati da disciplinari e cahiers des charges (aggiornamento 2025). Percentuali e tempi di affinamento sono i minimi principali: per i dettagli di sottozone e menzioni conviene sempre un controllo sul disciplinare ufficiale.</p>
+</div>
+
+<script>window.__EMBED=1</script>
+<script>
+const R=[
+{id:"vda",n:"Valle d'Aosta",docg:[],
+doc:[["Valle d'Aosta / Vallée d'Aoste","Petit Rouge, Fumin, Cornalin, Nebbiolo (Picotendro), Prié Blanc, Petite Arvine. Sottozone: Blanc de Morgex et de La Salle, Enfer d'Arvier, Torrette, Donnas, Arnad-Montjovet, Chambave, Nus"]],
+vit:[["Prié Blanc","B","Viticoltura eroica a piede franco, fino a 1.200 m. Bianco leggero, acido, sapido.","mela verde, erbe alpine, fiori di campo, nota minerale"],
+["Petite Arvine","B","Bianco fresco e sapido di origine vallesana.","pompelmo, glicine, rabarbaro, sale"],
+["Petit Rouge","R","Base di Torrette ed Enfer d'Arvier. Medio corpo, tannino gentile.","ciliegia, viola, mandorla amara, pepe"],
+["Fumin","R","Colore intenso, struttura e acidità.","mirtillo, mora, pepe, note selvatiche e terrose"],
+["Picotendro (Nebbiolo)","R","Nebbiolo di Donnas e Arnad-Montjovet, più snello di quello langarolo.","rosa, lampone, spezie, nota ferrosa"]]},
+
+{id:"pie",n:"Piemonte",docg:[
+["Barolo","R","Nebbiolo 100%","Granato con riflessi aranciati; tannino potente, acidità alta, longevo. Min. 38 mesi (18 in legno), Riserva 62. 11 comuni, MGA (menzioni geografiche).","rosa appassita, viola, catrame, liquirizia, ciliegia sotto spirito, tartufo, tabacco, spezie"],
+["Barbaresco","R","Nebbiolo 100%","Più elegante e pronto del Barolo. Min. 26 mesi (9 in legno), Riserva 50. Comuni Barbaresco, Neive, Treiso.","viola, rosa, lampone, ciliegia, spezie dolci, liquirizia, sottobosco"],
+["Roero","R","Rosso: Nebbiolo min. 95% · Arneis: Arneis min. 95%","Sabbie della sinistra Tanaro. Rosso più fine e floreale; Roero Arneis bianco fresco, anche spumante.","Rosso: fragola, violetta, spezie · Arneis: pera, mela, fiori bianchi, mandorla amara"],
+["Gattinara","R","Nebbiolo (Spanna) min. 90% + Uva Rara e Vespolina max 10%","Alto Piemonte, suoli porfirici acidi. Min. 35 mesi (24 in legno).","viola, ciliegia, note ferrose e minerali, sottobosco, spezie"],
+["Ghemme","R","Nebbiolo min. 85% + Vespolina, Uva Rara","Suoli morenici, nervoso e longevo. Min. 34 mesi (18 in legno).","viola, lampone, pepe, spezie, liquirizia"],
+["Barbera d'Asti","R","Barbera min. 90%","Acidità alta, tannino lieve, colore rubino-porpora. Sottozone Tinella e Colli Astiani.","ciliegia, prugna, viola, spezie se affinato in legno"],
+["Nizza","R","Barbera 100%","La Barbera più strutturata dell'Astigiano. Min. 18 mesi (6 in legno), Riserva 30.","ciliegia matura, prugna, cacao, vaniglia, spezie"],
+["Barbera del Monferrato Superiore","R","Barbera min. 85% + Freisa, Grignolino, Dolcetto","Min. 14 mesi (6 in legno).","amarena, viola, spezie"],
+["Dogliani","R","Dolcetto 100%","Dolcetto di maggiore struttura; tannino evidente, finale ammandorlato.","ciliegia, mora, viola, mandorla amara"],
+["Diano d'Alba","R","Dolcetto 100%","Vigne storiche chiamate «sorì».","mora, viola, mandorla amara"],
+["Ovada","R","Dolcetto 100%","Il Dolcetto più strutturato e longevo.","prugna, ciliegia, liquirizia, spezie"],
+["Ruchè di Castagnole Monferrato","R","Ruchè min. 90% + Barbera, Brachetto","Rosso aromatico, morbido, tannino lieve.","rosa, viola, geranio, pepe, spezie aromatiche"],
+["Gavi","B","Cortese 100%","Bianco fresco e sapido, anche spumante. Menzione Gavi di Gavi.","fiori bianchi, mela verde, agrumi, mandorla, nota minerale"],
+["Erbaluce di Caluso","B","Erbaluce 100%","Secco, spumante e passito (Caluso Passito, min. 36 mesi). Acidità molto alta.","Secco: fiori bianchi, agrumi, erba · Passito: miele, albicocca secca, frutta candita"],
+["Asti / Moscato d'Asti","S","Moscato Bianco 100%","Asti spumante dolce metodo Martinotti; Moscato d'Asti frizzante, basso alcol (~5%).","salvia, glicine, pesca, agrumi, miele, uva fresca"],
+["Canelli","D","Moscato Bianco 100%","DOCG dal 2023, il Moscato di Canelli staccatosi dall'Asti; più concentrato.","pesca gialla, salvia, fiori d'arancio, miele"],
+["Brachetto d'Acqui / Acqui","D","Brachetto min. 97%","Rosso dolce, spumante o frizzante; anche passito.","rosa, fragola, lampone, muschio"],
+["Alta Langa","S","Pinot Nero e/o Chardonnay min. 90%","Solo metodo classico millesimato, min. 30 mesi sui lieviti (Riserva 36).","crosta di pane, lievito, mela, agrumi, nocciola"],
+["Terre Alfieri","R","Arneis min. 85% · Nebbiolo min. 85%","Colline tra Roero e Astigiano, sabbie e marne. Due tipologie: Arneis (bianco) e Nebbiolo (rosso), anche Superiore e Riserva.","Arneis: pera, fiori bianchi, mandorla · Nebbiolo: viola, ciliegia, spezie"]],
+doc:[["Albugnano","Nebbiolo"],["Barbera d'Alba","Barbera"],["Barbera del Monferrato","Barbera"],["Boca","Nebbiolo, Vespolina, Uva Rara"],["Bramaterra","Nebbiolo, Croatina, Vespolina, Uva Rara"],["Calosso","Gamba di Pernice"],["Canavese","Nebbiolo, Barbera, Erbaluce"],["Carema","Nebbiolo"],["Cisterna d'Asti","Croatina"],["Colli Tortonesi","Timorasso (Derthona), Barbera, Cortese"],["Collina Torinese","Barbera, Freisa, Pelaverga"],["Colline Novaresi","Nebbiolo, Vespolina, Erbaluce"],["Colline Saluzzesi","Pelaverga, Quagliano"],["Cortese dell'Alto Monferrato","Cortese"],["Coste della Sesia","Nebbiolo, Croatina, Vespolina, Erbaluce"],["Dolcetto d'Acqui","Dolcetto"],["Dolcetto d'Alba","Dolcetto"],["Dolcetto d'Asti","Dolcetto"],["Dolcetto di Ovada","Dolcetto"],["Fara","Nebbiolo, Vespolina"],["Freisa d'Asti","Freisa"],["Freisa di Chieri","Freisa"],["Gabiano","Barbera"],["Grignolino d'Asti","Grignolino"],["Grignolino del Monferrato Casalese","Grignolino"],["Langhe","Nebbiolo, Dolcetto, Freisa, Arneis, Favorita, Nascetta, Chardonnay"],["Lessona","Nebbiolo"],["Loazzolo","Moscato Bianco (vendemmia tardiva)"],["Malvasia di Casorzo","Malvasia Nera di Casorzo"],["Malvasia di Castelnuovo Don Bosco","Malvasia di Schierano"],["Monferrato","Barbera, Dolcetto, Freisa, Cortese"],["Nebbiolo d'Alba","Nebbiolo"],["Piemonte","Barbera, Moscato, Cortese, Chardonnay, Grignolino…"],["Pinerolese","Barbera, Doux d'Henry, Ramìe"],["Rubino di Cantavenna","Barbera, Grignolino, Freisa"],["Sizzano","Nebbiolo, Vespolina"],["Strevi","Moscato Bianco passito"],["Valli Ossolane","Nebbiolo (Prünent), Croatina"],["Valsusa","Avanà, Becuét, Barbera"],["Verduno Pelaverga","Pelaverga Piccolo"]],
+vit:[["Nebbiolo","R","Germoglia presto e matura tardi. Colore scarico, tannino e acidità elevati, grande longevità.","rosa, viola, catrame, liquirizia, ciliegia, tartufo, spezie"],
+["Barbera","R","Acidità alta, tannino basso, colore intenso. Ama il legno piccolo.","ciliegia, amarena, prugna, viola"],
+["Dolcetto","R","Matura presto, tannino presente, acidità bassa, finale amarognolo.","mora, ciliegia, viola, mandorla amara"],
+["Grignolino","R","Tanti vinaccioli: tannino ruvido su colore chiaro.","rosa, pepe bianco, fragolina, nota erbacea"],
+["Freisa","R","Parente del Nebbiolo; spesso frizzante o amabile.","lampone, fragola, rosa, sottobosco"],
+["Pelaverga Piccolo","R","Vino leggero e speziato di Verduno.","pepe bianco, fragola, lampone"],
+["Arneis","B","Bianco morbido, acidità moderata.","pera, mela, fiori bianchi, camomilla, mandorla"],
+["Cortese","B","Acidità vivace, struttura leggera.","mela verde, fiori bianchi, agrumi, mandorla"],
+["Timorasso","B","Bianco strutturato e longevo dei Colli Tortonesi.","idrocarburi, pietra focaia, agrumi, miele, erbe"],
+["Moscato Bianco","B","Aromatico (terpeni). Base dell'Asti e dei passiti di Loazzolo e Strevi.","salvia, glicine, pesca, agrumi, uva fresca"],
+["Brachetto","R","Aromatico a bacca rossa, per vini dolci.","rosa, fragola, lampone"],
+["Vespolina","R","Uva da taglio dell'Alto Piemonte.","pepe nero, piccoli frutti"]]},
+
+{id:"lom",n:"Lombardia",docg:[
+["Franciacorta","S","Chardonnay, Pinot Nero, Pinot Bianco (max 50%), Erbamat (max 10%)","Metodo classico. Min. 18 mesi sui lieviti; Millesimato 30, Riserva 60. Satèn: solo uve bianche, pressione < 5 atm. Anche Rosé (Pinot Nero min. 35%).","crosta di pane, lievito, mela, agrumi, frutta secca, burro, fiori bianchi"],
+["Oltrepò Pavese Metodo Classico","S","Pinot Nero min. 70%","Min. 15 mesi sui lieviti (millesimato 24). Il rosé si chiama Cruasé.","piccoli frutti rossi, crosta di pane, agrumi, nocciola"],
+["Moscato di Scanzo / Scanzo","D","Moscato di Scanzo 100%","Rosso passito, la DOCG più piccola d'Italia. Appassimento min. 21 giorni, affinamento 2 anni.","rosa, salvia, frutti rossi sotto spirito, cannella, cioccolato"],
+["Sforzato di Valtellina / Sfursat","R","Nebbiolo (Chiavennasca) min. 90%","Uve appassite fino a gennaio. Min. 20 mesi (12 in legno). Alcol min. 14%.","prugna, confettura, frutta secca, spezie, cioccolato, tabacco"],
+["Valtellina Superiore","R","Nebbiolo (Chiavennasca) min. 90%","Terrazzamenti retici. Sottozone: Maroggia, Sassella, Grumello, Inferno, Valgella. Min. 24 mesi.","viola, rosa, piccoli frutti, note minerali, spezie"]],
+doc:[["Bonarda dell'Oltrepò Pavese","Croatina"],["Botticino","Barbera, Marzemino, Sangiovese, Schiava"],["Buttafuoco dell'Oltrepò Pavese","Barbera, Croatina, Uva Rara, Vespolina"],["Capriano del Colle","Sangiovese, Marzemino, Trebbiano"],["Casteggio","Barbera"],["Cellatica","Marzemino, Barbera, Schiava"],["Curtefranca","Chardonnay, Pinot Bianco; Cabernet, Merlot"],["Garda","Chardonnay, Garganega, Groppello…"],["Garda Colli Mantovani","Merlot, Rondinella, Garganega"],["Lambrusco Mantovano","Lambrusco Viadanese, Ruberti"],["Lugana","Turbiana (Trebbiano di Lugana)"],["Oltrepò Pavese","Barbera, Croatina, Riesling, Pinot Nero"],["Oltrepò Pavese Pinot Grigio","Pinot Grigio"],["Pinot Nero dell'Oltrepò Pavese","Pinot Nero"],["Riviera del Garda Classico / Valtènesi","Groppello, Marzemino, Sangiovese, Barbera; il rosato Chiaretto"],["San Colombano al Lambro","Croatina, Barbera"],["San Martino della Battaglia","Tocai Friulano"],["Sangue di Giuda dell'Oltrepò Pavese","Barbera, Croatina, Uva Rara (dolce)"],["Terre del Colleoni","Incrocio Manzoni, Schiava, Merlot"],["Valcalepio","Merlot, Cabernet; Moscato Passito"],["Valtellina Rosso / Rosso di Valtellina","Nebbiolo (Chiavennasca)"]],
+vit:[["Chiavennasca (Nebbiolo)","R","Nebbiolo di montagna: più snello e minerale.","viola, rosa, lampone, nota minerale"],
+["Croatina","R","Colore e tannino, base della Bonarda.","mora, viola, ciliegia, frizzante nella versione vivace"],
+["Turbiana","B","Parente del Verdicchio, base del Lugana.","mandorla, agrumi, fiori bianchi, sapidità"],
+["Groppello","R","Autoctono del Garda bresciano.","ciliegia, pepe, mandorla amara"],
+["Erbamat","B","Tardivo, acidità altissima, autorizzato in Franciacorta.","agrumi verdi, erbe"]]},
+
+{id:"taa",n:"Trentino-Alto Adige",docg:[],
+doc:[["Alto Adige / Südtirol","Schiava, Lagrein, Pinot Nero, Gewürztraminer, Sauvignon, Pinot Bianco, Kerner, Sylvaner, Müller-Thurgau. Sottozone: Santa Maddalena, Terlano, Valle Isarco, Val Venosta, Meranese, Colli di Bolzano"],["Lago di Caldaro / Kalterersee","Schiava"],["Trentino","Teroldego, Marzemino, Nosiola, Chardonnay, Müller-Thurgau; Vino Santo Trentino (Nosiola appassita)"],["Trento","Chardonnay, Pinot Nero, Pinot Bianco, Meunier: metodo classico, min. 15 mesi sui lieviti"],["Teroldego Rotaliano","Teroldego"],["Casteller","Schiava, Merlot, Lambrusco a foglia frastagliata"],["Valdadige","Schiava, Pinot Grigio, Chardonnay"],["Valdadige Terradeiforti","Enantio, Casetta, Pinot Grigio"]],
+vit:[["Lagrein","R","Colore profondo, tannino vivo; anche rosato (Kretzer).","mora, viola, cacao, liquirizia"],
+["Schiava (Vernatsch)","R","Rosso leggero e beverino, base del Santa Maddalena.","fragola, violetta, mandorla"],
+["Teroldego","R","Piana Rotaliana. Colore e frutto intensi.","frutti neri, viola, sottobosco"],
+["Marzemino","R","Vallagarina; citato nel Don Giovanni di Mozart.","viola mammola, ciliegia, prugna"],
+["Nosiola","B","Unico autoctono bianco trentino.","nocciola, mela, fiori bianchi; passito: miele, uvetta"],
+["Gewürztraminer","B","Aromatico, origine a Termeno.","rosa, litchi, chiodi di garofano, frutta tropicale"],
+["Müller-Thurgau","B","Incrocio Riesling × Madeleine Royale.","noce moscata, erbe, pesca bianca"]]},
+
+{id:"fvg",n:"Friuli Venezia Giulia",docg:[
+["Colli Orientali del Friuli Picolit","D","Picolit min. 85%","Passito raro: aborto floreale, pochi acini per grappolo.","miele d'acacia, albicocca secca, fico, vaniglia, fiori gialli"],
+["Ramandolo","D","Verduzzo Friulano (Giallo) 100%","Passito dorato con leggero tannino. Comune di Nimis.","miele di castagno, albicocca secca, frutta candita"],
+["Rosazzo","B","Friulano min. 50% + Sauvignon, Chardonnay, Pinot Bianco, Ribolla Gialla","Bianco di uvaggio, sapido e strutturato.","fiori di campo, frutta gialla, mandorla, nota salina"],
+["Lison","B","Tai (Friulano) min. 85%","Interregionale con il Veneto.","mandorla amara, fiori di campo, pera"]],
+doc:[["Carso","Terrano, Vitovska, Malvasia Istriana"],["Collio","Ribolla Gialla, Friulano, Malvasia, Sauvignon, Pinot Grigio, Merlot"],["Friuli Colli Orientali","Friulano, Ribolla, Refosco, Schioppettino, Pignolo, Tazzelenghe, Verduzzo"],["Friuli Grave","Merlot, Refosco, Friulano, Pinot Grigio"],["Friuli Isonzo","Friulano, Malvasia, Sauvignon, Merlot"],["Friuli Annia","Friulano, Refosco, Merlot"],["Friuli Aquileia","Refosco, Friulano, Merlot"],["Friuli Latisana","Friulano, Merlot, Refosco"],["Friuli","Ribolla, Friulano, Pinot Grigio, Refosco"],["Lison-Pramaggiore","Friulano, Refosco, Merlot"],["Prosecco","Glera (interregionale con il Veneto)"],["Delle Venezie","Pinot Grigio (interregionale)"]],
+vit:[["Friulano (ex Tocai)","B","Il bianco simbolo della regione.","mandorla amara, fiori di campo, pera, erba"],
+["Ribolla Gialla","B","Acidità tesa; anche macerata in anfora (Oslavia).","agrumi, mela, fiori bianchi, sale"],
+["Malvasia Istriana","B","Sapida e aromatica in modo lieve.","pesca, salvia, albicocca, iodio"],
+["Vitovska","B","Carso, suoli calcarei.","salvia, pera, pietra bagnata"],
+["Refosco dal Peduncolo Rosso","R","Tannico e acido, colore violaceo.","mora, prugna, nota erbacea, mandorla amara"],
+["Schioppettino","R","Colli Orientali (Prepotto).","pepe nero, mirtillo, lampone, viola"],
+["Pignolo","R","Raro, grande struttura.","frutti neri, spezie, cuoio, tannino serrato"],
+["Terrano","R","Carso, acidità altissima.","mirtillo, lampone, ferro"]]},
+
+{id:"ven",n:"Veneto",docg:[
+["Amarone della Valpolicella","R","Corvina 45–95% (Corvinone fino al 50% in sostituzione), Rondinella 5–30%","Uve appassite in fruttaio (100–120 giorni). Secco, alcol min. 14%. Min. 2 anni, Riserva 4.","ciliegia sotto spirito, prugna secca, uvetta, cacao, spezie, tabacco, cuoio"],
+["Recioto della Valpolicella","D","Stesse uve dell'Amarone","Il rosso dolce da uve appassite da cui nasce l'Amarone.","amarena, confettura, cioccolato, spezie dolci"],
+["Bardolino Superiore","R","Corvina 35–95%, Rondinella 5–40%, Molinara","Rosso leggero e speziato del Garda. Min. 12 mesi.","ciliegia, fragola, pepe, spezie"],
+["Soave Superiore","B","Garganega min. 70% + Trebbiano di Soave","Colline vulcaniche e calcaree.","fiori bianchi, mandorla, pesca, nota minerale"],
+["Recioto di Soave","D","Garganega min. 70%","Passito dolce da uve appassite.","miele, albicocca secca, mandorla, fiori gialli"],
+["Recioto di Gambellara","D","Garganega 100%","Passito anche spumante.","miele, uvetta, frutta candita"],
+["Conegliano Valdobbiadene Prosecco","S","Glera min. 85% + Verdiso, Bianchetta, Perera, Glera Lunga","Metodo Martinotti. Menzioni Rive e Superiore di Cartizze. Dosaggi da Brut Nature a Dry.","mela verde, pera, glicine, acacia, agrumi"],
+["Asolo Prosecco","S","Glera min. 85%","Colli Asolani; spesso Extra Brut.","mela, pera, fiori bianchi, agrumi"],
+["Colli di Conegliano","R","Bianco: Incrocio Manzoni, Pinot Bianco, Chardonnay · Rosso: Cabernet, Merlot, Marzemino","Comprende il Refrontolo Passito (Marzemino) e il Torchiato di Fregona.","Rosso: frutti rossi, peperone · Bianco: fiori, mela"],
+["Colli Euganei Fior d'Arancio","D","Moscato Giallo min. 95%","Spumante dolce e passito.","fiori d'arancio, agrumi canditi, salvia"],
+["Montello Rosso / Montello","R","Cabernet Sauvignon, Cabernet Franc, Merlot, Carmenère","Taglio bordolese veneto.","ribes, peperone, spezie"],
+["Piave Malanotte","R","Raboso Piave min. 70%","Una parte delle uve appassita. Min. 36 mesi.","marasca, viola, spezie, acidità e tannino decisi"],
+["Bagnoli Friularo / Friularo di Bagnoli","R","Raboso Piave min. 90%","Acidità molto alta; anche vendemmia tardiva e passito.","amarena, prugna, spezie"],
+["Lison","B","Tai (Friulano) min. 85%","Interregionale con il Friuli.","mandorla amara, fiori di campo, pera"]],
+doc:[["Arcole","Garganega, Merlot"],["Bagnoli di Sopra","Raboso, Merlot"],["Bardolino","Corvina, Rondinella"],["Bianco di Custoza / Custoza","Garganega, Trebbiano, Trebbianello"],["Breganze","Vespaiola (Torcolato passito), Cabernet"],["Chiaretto di Bardolino","Corvina, Rondinella (rosato)"],["Colli Berici","Tai Rosso, Garganega, Cabernet"],["Colli Euganei","Merlot, Cabernet, Moscato Giallo"],["Corti Benedettine del Padovano","Raboso, Merlot, Moscato"],["Gambellara","Garganega"],["Garda","Garganega, Chardonnay, Corvina"],["Lessini Durello / Durello Monti Lessini","Durella (metodo classico)"],["Lison-Pramaggiore","Friulano, Refosco, Merlot"],["Lugana","Turbiana"],["Merlara","Merlot, Cabernet, Malvasia"],["Montello-Colli Asolani","Cabernet, Merlot, Glera"],["Monti Lessini","Durella, Garganega"],["Piave","Raboso, Merlot, Manzoni Bianco, Verduzzo"],["Prosecco","Glera (anche Rosé con Pinot Nero)"],["Riviera del Brenta","Raboso, Merlot, Friulano"],["San Martino della Battaglia","Tocai Friulano"],["Soave","Garganega, Trebbiano di Soave"],["Valdadige","Schiava, Pinot Grigio"],["Valpolicella","Corvina, Corvinone, Rondinella"],["Valpolicella Ripasso","Corvina, Rondinella: rifermentato sulle vinacce dell'Amarone"],["Venezia","Raboso, Merlot, Pinot Grigio"],["Vicenza","Garganega, Cabernet"],["Delle Venezie","Pinot Grigio"]],
+vit:[["Corvina","R","Buccia spessa, ideale per l'appassimento.","ciliegia, mandorla, spezie"],
+["Rondinella","R","Dà colore e resistenza all'appassimento.","ciliegia, prugna, erbe"],
+["Garganega","B","Base del Soave.","fiori bianchi, mandorla, pesca, agrumi"],
+["Glera","B","Uva del Prosecco, aromatica in modo lieve.","mela verde, pera, glicine, acacia"],
+["Raboso Piave","R","Acidità e tannino altissimi.","marasca, viola, spezie"],
+["Durella","B","Acidità altissima, ideale per spumante.","agrumi, mela verde, minerale"],
+["Vespaiola","B","Uva del Torcolato di Breganze.","miele, albicocca, zafferano"],
+["Tai Rosso","R","Grenache dei Colli Berici.","fragola, ciliegia, pepe"]]},
+
+{id:"lig",n:"Liguria",docg:[],
+doc:[["Cinque Terre e Cinque Terre Sciacchetrà","Bosco, Albarola, Vermentino (Sciacchetrà è il passito)"],["Colli di Luni","Vermentino; Sangiovese (interregionale con la Toscana)"],["Colline di Levanto","Vermentino, Albarola, Bosco"],["Golfo del Tigullio-Portofino","Bianchetta Genovese, Vermentino, Ciliegiolo"],["Ormeasco di Pornassio / Pornassio","Ormeasco (Dolcetto)"],["Riviera Ligure di Ponente","Pigato, Vermentino, Rossese, Granaccia"],["Rossese di Dolceacqua / Dolceacqua","Rossese"],["Val Polcèvera","Vermentino, Bianchetta, Albarola"]],
+vit:[["Vermentino","B","Bianco mediterraneo, sapido.","erbe aromatiche, agrumi, salvia, mandorla amara"],
+["Pigato","B","Biotipo del Vermentino, buccia picchiettata.","pesca, resina, erbe, ammandorlato"],
+["Rossese","R","Rosso leggero di Dolceacqua.","rosa, fragola, spezie"],
+["Bosco","B","Base dello Sciacchetrà.","miele, albicocca secca, erbe"]]},
+
+{id:"emr",n:"Emilia-Romagna",docg:[
+["Romagna Albana","B","Albana 100%","Primo bianco DOCG d'Italia (1987). Secco, amabile, dolce, passito. Leggero tannino.","Secco: pesca, albicocca, fiori gialli, mandorla · Passito: miele, albicocca secca, zafferano"],
+["Colli Bolognesi Classico Pignoletto","B","Grechetto Gentile (Pignoletto) min. 95%","Fermo, frizzante o spumante.","mela, fiori bianchi, erbe, mandorla"]],
+doc:[["Bosco Eliceo","Fortana"],["Colli Bolognesi","Barbera, Cabernet, Pignoletto"],["Colli di Faenza","Sangiovese, Trebbiano"],["Colli di Imola","Sangiovese, Trebbiano"],["Colli di Parma","Malvasia di Candia, Barbera, Bonarda"],["Colli di Rimini","Sangiovese, Rebola (Pignoletto)"],["Colli di Scandiano e di Canossa","Spergola, Lambrusco, Malvasia"],["Colli Piacentini","Barbera, Croatina, Ortrugo, Malvasia; Vin Santo di Vigoleno"],["Colli Romagna Centrale","Sangiovese, Cabernet"],["Gutturnio","Barbera 55–70%, Croatina 30–45%"],["Lambrusco di Sorbara","Lambrusco di Sorbara"],["Lambrusco Grasparossa di Castelvetro","Lambrusco Grasparossa"],["Lambrusco Salamino di Santa Croce","Lambrusco Salamino"],["Modena","Lambrusco, Pignoletto"],["Ortrugo dei Colli Piacentini","Ortrugo"],["Pignoletto","Grechetto Gentile"],["Reggiano","Lambrusco, Ancellotta"],["Reno","Albana, Trebbiano"],["Romagna","Sangiovese, Trebbiano, Cagnina (Terrano), Pagadebit (Bombino)"]],
+vit:[["Lambrusco di Sorbara","R","Il più delicato, colore chiaro, acidità tagliente.","viola, ciliegia, fragola"],
+["Lambrusco Grasparossa","R","Il più colorato e tannico.","mora, viola, ciliegia nera"],
+["Lambrusco Salamino","R","Grappolo a forma di salame, intermedio.","fragola, ciliegia, lampone"],
+["Albana","B","Bianco con struttura quasi tannica.","pesca, albicocca, fiori gialli"],
+["Sangiovese di Romagna","R","Più fruttato e morbido del toscano.","ciliegia, viola, spezie"],
+["Malvasia di Candia aromatica","B","Colli di Parma e Piacentini.","pesca, salvia, fiori"],
+["Ortrugo","B","Piacentino, spesso frizzante.","mela, mandorla, erbe"]]},
+
+{id:"tos",n:"Toscana",docg:[
+["Chianti Classico","R","Sangiovese min. 80% (Gran Selezione min. 90%) + Canaiolo, Colorino, internazionali","Gallo Nero. Annata, Riserva (24 mesi), Gran Selezione (30 mesi). 11 UGA dal 2023.","viola, ciliegia, marasca, ribes, terra, cuoio, spezie"],
+["Chianti","R","Sangiovese min. 70%, bianche max 10%","Sottozone: Rufina, Colli Fiorentini, Colli Senesi, Colli Aretini, Colline Pisane, Montalbano, Montespertoli. Ammesso il governo all'uso toscano.","ciliegia, viola, frutti rossi freschi"],
+["Brunello di Montalcino","R","Sangiovese (Brunello) 100%","Min. 5 anni dalla vendemmia (2 in legno), Riserva 6. Uscita il 1° gennaio del 5° anno.","ciliegia matura, marasca, viola appassita, cuoio, tabacco, sottobosco, spezie"],
+["Vino Nobile di Montepulciano","R","Sangiovese (Prugnolo Gentile) min. 70%","Min. 2 anni (12 mesi in legno), Riserva 3. Menzione Pieve.","prugna, viola, ciliegia, spezie, terra"],
+["Carmignano","R","Sangiovese min. 50%, Canaiolo max 20%, Cabernet S. e F. 10–20%","Il Cabernet è tradizione storica qui (bando mediceo 1716).","ciliegia, ribes, peperone, spezie"],
+["Morellino di Scansano","R","Sangiovese min. 85%","Maremma grossetana.","ciliegia, viola, macchia mediterranea"],
+["Montecucco Sangiovese","R","Sangiovese min. 90%","Pendici dell'Amiata.","ciliegia, erbe aromatiche, spezie"],
+["Vernaccia di San Gimignano","B","Vernaccia min. 85%","Prima DOC italiana (1966). Anche Riserva.","fiori bianchi, mela, mandorla amara, sapidità, minerale"],
+["Elba Aleatico Passito","D","Aleatico 100%","Rosso dolce da uve appassite.","rosa, ciliegia sotto spirito, confettura, spezie"],
+["Suvereto","R","Cabernet Sauvignon, Merlot, Sangiovese (anche in purezza)","Val di Cornia, costa livornese.","frutti neri, macchia mediterranea, spezie"],
+["Val di Cornia Rosso","R","Sangiovese min. 40% + Cabernet, Merlot","Costa livornese.","ciliegia, frutti neri, spezie"]],
+doc:[["Ansonica Costa dell'Argentario","Ansonica"],["Barco Reale di Carmignano","Sangiovese, Cabernet"],["Bianco dell'Empolese","Trebbiano Toscano"],["Bianco di Pitigliano","Trebbiano, Greco, Malvasia"],["Bolgheri","Cabernet Sauvignon, Merlot, Cabernet Franc, Vermentino"],["Bolgheri Sassicaia","Cabernet Sauvignon min. 80% (unica DOC di una sola tenuta)"],["Candia dei Colli Apuani","Vermentino, Albarola"],["Capalbio","Sangiovese, Vermentino"],["Colli dell'Etruria Centrale","Sangiovese, Trebbiano"],["Colli di Luni","Vermentino"],["Colline Lucchesi","Sangiovese, Trebbiano"],["Cortona","Syrah, Sangiovese"],["Elba","Sangiovese, Ansonica, Aleatico"],["Grance Senesi","Sangiovese"],["Maremma Toscana","Sangiovese, Vermentino, Ciliegiolo"],["Montecarlo","Trebbiano, Sangiovese"],["Montecucco","Sangiovese, Vermentino"],["Monteregio di Massa Marittima","Sangiovese, Vermentino"],["Montescudaio","Sangiovese, Trebbiano"],["Moscadello di Montalcino","Moscato Bianco"],["Orcia","Sangiovese"],["Pomino","Pinot Bianco, Chardonnay, Pinot Nero"],["Rosso di Montalcino","Sangiovese"],["Rosso di Montepulciano","Sangiovese (Prugnolo Gentile)"],["San Gimignano","Sangiovese"],["Sant'Antimo","Sangiovese, Cabernet"],["Sovana","Sangiovese, Ciliegiolo, Aleatico"],["Terratico di Bibbona","Sangiovese, Merlot, Vermentino"],["Terre di Casole","Sangiovese"],["Terre di Pisa","Sangiovese"],["Val d'Arbia","Trebbiano, Malvasia"],["Val di Cornia","Sangiovese, Vermentino"],["Valdarno di Sopra","Sangiovese, Cabernet"],["Valdichiana Toscana","Sangiovese, Grechetto"],["Vin Santo del Chianti","Trebbiano, Malvasia appassite (anche Occhio di Pernice)"],["Vin Santo del Chianti Classico","Trebbiano, Malvasia"],["Vin Santo di Montepulciano","Malvasia, Grechetto, Trebbiano"]],
+vit:[["Sangiovese","R","Il vitigno più coltivato d'Italia. Acidità alta, tannino deciso, colore non carico.","ciliegia, marasca, viola, terra, cuoio, tè nero"],
+["Canaiolo Nero","R","Ammorbidisce il Sangiovese.","frutti rossi, viola"],
+["Colorino","R","Dà colore al taglio.","mora, mirtillo"],
+["Ciliegiolo","R","Fruttato, poco tannico.","ciliegia, fragola"],
+["Vernaccia di San Gimignano","B","Sapida, finale amarognolo.","mela, fiori bianchi, mandorla amara"],
+["Trebbiano Toscano","B","Neutro e acido; base del Vin Santo con la Malvasia.","fiori bianchi, mela"],
+["Ansonica","B","Isole e costa (Inzolia in Sicilia).","agrumi, erbe, mandorla, sale"],
+["Aleatico","R","Aromatico, per vini dolci.","rosa, ciliegia, spezie"]]},
+
+{id:"umb",n:"Umbria",docg:[
+["Montefalco Sagrantino","R","Sagrantino 100%","Il vino più tannico d'Italia. Secco min. 37 mesi (12 in legno); anche Passito.","mora, prugna, amarena, cuoio, spezie, cacao"],
+["Torgiano Rosso Riserva","R","Sangiovese min. 70%","Min. 3 anni.","ciliegia, viola, spezie"]],
+doc:[["Amelia","Sangiovese, Grechetto"],["Assisi","Sangiovese, Grechetto"],["Colli Altotiberini","Sangiovese, Merlot, Trebbiano"],["Colli del Trasimeno","Gamay del Trasimeno (Grenache), Sangiovese"],["Colli Martani","Grechetto, Sangiovese"],["Colli Perugini","Sangiovese, Trebbiano"],["Lago di Corbara","Sangiovese, Merlot"],["Montefalco","Sangiovese, Sagrantino; Grechetto, Trebbiano Spoletino"],["Orvieto","Procanico (Trebbiano), Grechetto; anche Muffa Nobile (interregionale con il Lazio)"],["Rosso Orvietano","Sangiovese, Aleatico"],["Spoleto","Trebbiano Spoletino"],["Todi","Grechetto, Sangiovese"],["Torgiano","Sangiovese, Trebbiano"]],
+vit:[["Sagrantino","R","Polifenoli altissimi, un tempo solo passito.","mora, prugna, cuoio, spezie, cacao"],
+["Grechetto","B","Bianco di corpo medio.","mela, mandorla, erbe"],
+["Trebbiano Spoletino","B","Diverso dal Toscano: acido e longevo.","agrumi, erbe, idrocarburo"]]},
+
+{id:"mar",n:"Marche",docg:[
+["Castelli di Jesi Verdicchio Riserva","B","Verdicchio min. 85%","Min. 18 mesi. Bottiglia storica ad anfora.","mandorla amara, biancospino, anice, agrumi, sapidità; idrocarburo con l'età"],
+["Verdicchio di Matelica Riserva","B","Verdicchio min. 85%","Valle interna chiusa al mare: più acido e minerale.","agrumi, mela verde, mandorla, pietra"],
+["Conero","R","Montepulciano min. 85%","Promontorio del Conero, solo Riserva.","mora, prugna, spezie, liquirizia"],
+["Offida","B","Pecorino min. 85% · Passerina min. 85% · Rosso: Montepulciano min. 85%","Tre tipologie sotto la stessa DOCG.","Pecorino: salvia, anice, agrumi · Passerina: frutta gialla, fiori · Rosso: mora, spezie"],
+["Vernaccia di Serrapetrona","S","Vernaccia Nera min. 85%","Spumante rosso secco o dolce con tre fermentazioni (una parte di uve appassita).","frutti rossi, pepe, viola"]],
+doc:[["Bianchello del Metauro","Biancame"],["Colli Maceratesi","Maceratino (Ribona)"],["Colli Pesaresi","Sangiovese, Trebbiano"],["Esino","Verdicchio, Montepulciano"],["Falerio","Trebbiano, Passerina, Pecorino"],["I Terreni di Sanseverino","Vernaccia Nera, Montepulciano"],["Lacrima di Morro d'Alba","Lacrima"],["Pergola","Aleatico"],["Rosso Conero","Montepulciano"],["Rosso Piceno","Montepulciano, Sangiovese"],["San Ginesio","Sangiovese, Vernaccia Nera"],["Serrapetrona","Vernaccia Nera (secco fermo)"],["Terre di Offida","Passerina (spumante, passito), Vino Santo"],["Verdicchio dei Castelli di Jesi","Verdicchio"],["Verdicchio di Matelica","Verdicchio"]],
+vit:[["Verdicchio","B","Il bianco più longevo del centro Italia.","mandorla amara, anice, biancospino, agrumi"],
+["Pecorino","B","Acidità alta, buona struttura.","salvia, anice, agrumi, erbe"],
+["Passerina","B","Fresca e fruttata.","frutta gialla, fiori, agrumi"],
+["Lacrima","R","Aromatico a bacca rossa.","rosa, viola, fragola, spezie"],
+["Vernaccia Nera","R","Base della Vernaccia di Serrapetrona.","frutti rossi, pepe"]]},
+
+{id:"laz",n:"Lazio",docg:[
+["Cesanese del Piglio / Piglio","R","Cesanese di Affile e/o Comune min. 90%","Ciociaria. Anche Superiore e Riserva.","ciliegia, viola, pepe, spezie"],
+["Frascati Superiore","B","Malvasia Bianca di Candia e/o Malvasia del Lazio min. 70% + Bellone, Bombino, Greco, Trebbiano","Castelli Romani, suoli vulcanici.","fiori bianchi, mela, mandorla"],
+["Cannellino di Frascati","D","Stesse uve del Frascati","Dolce, da vendemmia tardiva.","miele, albicocca, frutta matura"]],
+doc:[["Aleatico di Gradoli","Aleatico"],["Aprilia","Merlot, Sangiovese, Trebbiano"],["Atina","Cabernet, Syrah"],["Bianco Capena","Malvasia, Trebbiano"],["Castelli Romani","Malvasia, Trebbiano, Cesanese"],["Cerveteri","Sangiovese, Montepulciano, Trebbiano"],["Cesanese di Affile","Cesanese di Affile"],["Cesanese di Olevano Romano","Cesanese"],["Circeo","Merlot, Trebbiano"],["Colli Albani","Malvasia, Trebbiano"],["Colli della Sabina","Sangiovese, Malvasia"],["Colli Etruschi Viterbesi / Tuscia","Sangiovese, Grechetto, Procanico"],["Colli Lanuvini","Malvasia, Trebbiano"],["Cori","Nero Buono, Bellone"],["Est! Est!! Est!!! di Montefiascone","Trebbiano (Procanico), Malvasia"],["Frascati","Malvasia, Trebbiano"],["Genazzano","Malvasia, Sangiovese"],["Marino","Malvasia, Trebbiano"],["Montecompatri-Colonna","Malvasia, Trebbiano"],["Nettuno","Bellone (Cacchione)"],["Orvieto","Procanico, Grechetto"],["Roma","Montepulciano, Cesanese, Malvasia del Lazio"],["Tarquinia","Sangiovese, Trebbiano"],["Terracina / Moscato di Terracina","Moscato di Terracina"],["Velletri","Malvasia, Montepulciano"],["Vignanello","Sangiovese, Greco"],["Zagarolo","Malvasia, Trebbiano"]],
+vit:[["Cesanese","R","Autoctono della Ciociaria.","ciliegia, viola, pepe"],
+["Malvasia del Lazio (Puntinata)","B","Più aromatica della Malvasia di Candia.","pesca, fiori, albicocca"],
+["Bellone","B","Antico, citato da Plinio.","agrumi, mela, mandorla"],
+["Nero Buono","R","Cori, colore intenso.","ciliegia nera, spezie"]]},
+
+{id:"abr",n:"Abruzzo",docg:[
+["Colline Teramane Montepulciano d'Abruzzo","R","Montepulciano min. 90%","Min. 2 anni (1 in legno), Riserva 3.","amarena, prugna, mora, viola, liquirizia, spezie"],
+["Tullum / Terre Tollesi","R","Rosso: Montepulciano · Bianchi: Pecorino, Passerina","DOCG del solo comune di Tollo (CH).","mora, viola, spezie · bianchi: erbe, agrumi"],
+["Casauria","R","Montepulciano (quasi in purezza)","DOCG dal novembre 2025, la 79ª d'Italia: ex sottozona Terre di Casauria del Montepulciano d'Abruzzo. 18 comuni della provincia di Pescara, Val Pescara. Anche Riserva.","amarena, prugna, mora, viola, spezie, liquirizia"]],
+doc:[["Abruzzo","Montepulciano, Pecorino, Cococciola, Passerina"],["Cerasuolo d'Abruzzo","Montepulciano (rosato)"],["Controguerra","Montepulciano, Trebbiano"],["Montepulciano d'Abruzzo","Montepulciano min. 85%; sottozone Terre dei Vestini, Teate, Alto Tirino… (Casauria è DOCG dal 2025)"],["Ortona","Montepulciano, Trebbiano"],["Trebbiano d'Abruzzo","Trebbiano Abruzzese, Bombino Bianco"],["Villamagna","Montepulciano"]],
+vit:[["Montepulciano","R","Colore intenso, tannino morbido e abbondante.","amarena, prugna, mora, viola, liquirizia"],
+["Cerasuolo (Montepulciano rosato)","Ro","Rosato di colore ciliegia intensa.","ciliegia, lampone, mandorla"],
+["Trebbiano Abruzzese","B","Diverso dal Toscano, può invecchiare.","fiori bianchi, mela, mandorla, erbe"],
+["Pecorino","B","Riscoperto negli anni '80.","salvia, anice, agrumi"],
+["Cococciola","B","Chietino, fresco.","agrumi, erba"]]},
+
+{id:"mol",n:"Molise",docg:[],
+doc:[["Biferno","Montepulciano, Aglianico, Trebbiano"],["Molise / del Molise","Montepulciano, Aglianico, Tintilia, Falanghina"],["Pentro di Isernia / Pentro","Montepulciano, Sangiovese"],["Tintilia del Molise","Tintilia"]],
+vit:[["Tintilia","R","Autoctono identitario del Molise.","mora, ciliegia, pepe, liquirizia"]]},
+
+{id:"cam",n:"Campania",docg:[
+["Taurasi","R","Aglianico min. 85%","Il «Barolo del Sud». Min. 3 anni (1 in legno), Riserva 4 (18 mesi in legno).","amarena, prugna, viola, catrame, tabacco, cuoio, spezie, cioccolato"],
+["Aglianico del Taburno","R","Aglianico min. 85%","Sannio beneventano; più fresco del Taurasi. Anche rosato.","ciliegia, mora, viola, spezie, tabacco"],
+["Fiano di Avellino","B","Fiano min. 85%","Bianco strutturato e longevo.","nocciola tostata, pera, tiglio, miele, pietra focaia con l'età"],
+["Greco di Tufo","B","Greco min. 85%","Suoli ricchi di zolfo. Struttura quasi tannica, anche spumante.","pesca, albicocca, mandorla, zolfo, sapidità"]],
+doc:[["Aversa","Asprinio (anche a «alberata» e spumante)"],["Campi Flegrei","Falanghina, Piedirosso"],["Capri","Falanghina, Greco, Piedirosso"],["Casavecchia di Pontelatone","Casavecchia"],["Castel San Lorenzo","Barbera, Aglianico, Moscato"],["Cilento","Aglianico, Fiano, Piedirosso"],["Costa d'Amalfi","Falanghina, Biancolella, Ginestra, Fenile, Ripoli, Piedirosso, Sciascinoso, Tintore. Sottozone Furore, Ravello, Tramonti"],["Falanghina del Sannio","Falanghina"],["Falerno del Massico","Aglianico, Piedirosso, Primitivo, Falanghina"],["Galluccio","Aglianico, Falanghina"],["Irpinia","Aglianico, Fiano, Greco, Coda di Volpe"],["Ischia","Biancolella, Forastera, Piedirosso"],["Penisola Sorrentina","Piedirosso, Sciascinoso (Gragnano, Lettere frizzanti), Falanghina"],["Sannio","Aglianico, Barbera, Falanghina, Greco"],["Vesuvio / Lacryma Christi","Caprettone, Coda di Volpe, Falanghina; Piedirosso"]],
+vit:[["Aglianico","R","Matura tardi; tannino e acidità elevati. Ama i suoli vulcanici.","amarena, prugna, viola, catrame, tabacco, cuoio"],
+["Fiano","B","Bianco profumato e longevo.","nocciola, pera, miele, tiglio"],
+["Greco","B","Il bianco più «rosso» del Sud.","pesca, albicocca, mandorla, zolfo"],
+["Falanghina","B","Fresca e fruttata.","mela, banana, fiori, agrumi, pesca"],
+["Piedirosso (Per' e Palummo)","R","Il rachide rosso ricorda la zampa del colombo.","ciliegia, geranio, pepe"],
+["Coda di Volpe","B","Grappolo ricurvo.","pera, agrumi, fiori"],
+["Asprinio","B","Acidità altissima, allevato ad alberata.","limone, mela verde"],
+["Biancolella","B","Isola d'Ischia.","fiori bianchi, erbe, sale"]]},
+
+{id:"pug",n:"Puglia",docg:[
+["Castel del Monte Nero di Troia Riserva","R","Nero di Troia min. 90%","Murge, min. 2 anni (1 in legno).","viola, mora, spezie, tannino fine"],
+["Castel del Monte Rosso Riserva","R","Nero di Troia min. 65%","Min. 2 anni.","frutti neri, viola, spezie"],
+["Castel del Monte Bombino Nero","Ro","Bombino Nero min. 90%","Il primo rosato DOCG d'Italia.","fragola, ciliegia, fiori"],
+["Primitivo di Manduria Dolce Naturale","D","Primitivo 100%","Da uve appassite in pianta, alcol svolto min. 13%.","confettura, prugna secca, fico, cioccolato"]],
+doc:[["Aleatico di Puglia","Aleatico"],["Alezio","Negroamaro"],["Barletta","Uva di Troia, Malbec"],["Brindisi","Negroamaro, Malvasia Nera, Susumaniello"],["Cacc'e Mmitte di Lucera","Nero di Troia, Montepulciano, Bombino Bianco"],["Castel del Monte","Nero di Troia, Bombino, Aglianico"],["Copertino","Negroamaro"],["Galatina","Negroamaro, Chardonnay"],["Gioia del Colle","Primitivo"],["Gravina","Malvasia, Greco"],["Leverano","Negroamaro, Malvasia"],["Lizzano","Negroamaro, Malvasia Nera"],["Locorotondo","Verdeca, Bianco d'Alessano"],["Martina Franca","Verdeca, Bianco d'Alessano"],["Matino","Negroamaro"],["Moscato di Trani","Moscato Reale"],["Nardò","Negroamaro"],["Negroamaro di Terra d'Otranto","Negroamaro"],["Orta Nova","Sangiovese, Nero di Troia"],["Ostuni","Ottavianello (Cinsault), Impigno, Francavidda"],["Primitivo di Manduria","Primitivo"],["Rosso di Cerignola","Nero di Troia, Negroamaro"],["Salice Salentino","Negroamaro, Malvasia Nera"],["San Severo","Montepulciano, Bombino Bianco"],["Squinzano","Negroamaro"],["Tavoliere delle Puglie","Nero di Troia"],["Terra d'Otranto","Negroamaro, Primitivo, Malvasia"]],
+vit:[["Primitivo","R","Matura presto (da qui il nome). Alcol e morbidezza elevati.","prugna, mora, confettura, spezie dolci"],
+["Negroamaro","R","Salento; grandi rosati.","amarena, tabacco, terra, nota amaricante"],
+["Nero di Troia (Uva di Troia)","R","Nord barese, tannino nobile.","viola, mora, spezie"],
+["Susumaniello","R","Brindisino, riscoperto.","ciliegia, prugna, spezie"],
+["Bombino Nero","R","Matura in modo disomogeneo: ideale per rosati.","fragola, ciliegia"],
+["Verdeca","B","Valle d'Itria.","mela verde, agrumi, erbe"],
+["Minutolo","B","Aromatico (ex Fiano Minutolo).","fiori, agrumi, salvia"]]},
+
+{id:"bas",n:"Basilicata",docg:[
+["Aglianico del Vulture Superiore","R","Aglianico 100%","Vulcano spento del Vulture. Min. 3 anni (12 mesi in legno), Riserva 5.","mora, amarena, viola, spezie, nota minerale vulcanica, cacao"]],
+doc:[["Aglianico del Vulture","Aglianico"],["Grottino di Roccanova","Sangiovese, Malvasia"],["Matera","Primitivo, Sangiovese, Greco, Malvasia"],["Terre dell'Alta Val d'Agri","Merlot, Cabernet, Malvasia"]],
+vit:[["Aglianico del Vulture","R","Su suoli vulcanici: tannino fitto e grande freschezza.","amarena, viola, spezie, nota fumé"]]},
+
+{id:"cal",n:"Calabria",docg:[],
+doc:[["Bivongi","Gaglioppo, Greco Nero, Greco Bianco"],["Cirò","Gaglioppo; Greco Bianco"],["Greco di Bianco","Greco Bianco (passito)"],["Lamezia","Gaglioppo, Greco Nero, Greco Bianco"],["Melissa","Gaglioppo, Greco Bianco"],["Sant'Anna di Isola Capo Rizzuto","Gaglioppo, Greco Nero"],["Savuto","Gaglioppo, Magliocco"],["Scavigna","Gaglioppo, Nerello Cappuccio"],["Terre di Cosenza","Magliocco, Greco Bianco, Gaglioppo"]],
+vit:[["Gaglioppo","R","Colore poco carico, tannino deciso.","fragola, ciliegia, liquirizia, erbe"],
+["Magliocco","R","Cosentino, colore e struttura.","mora, prugna, spezie"],
+["Greco Bianco","B","Passito di Bianco.","zagara, miele, albicocca, agrumi canditi"]]},
+
+{id:"sic",n:"Sicilia",docg:[
+["Cerasuolo di Vittoria","R","Nero d'Avola 50–70%, Frappato 30–50%","Unica DOCG siciliana; nome dal colore ciliegia. Anche Classico.","ciliegia, fragola, viola, melograno, fresco"]],
+doc:[["Alcamo","Catarratto, Nero d'Avola"],["Contea di Sclafani","Nero d'Avola, Catarratto, Inzolia"],["Contessa Entellina","Ansonica, Grecanico, Chardonnay"],["Delia Nivolelli","Grillo, Nero d'Avola"],["Eloro","Nero d'Avola, Frappato (Pachino)"],["Erice","Catarratto, Nero d'Avola, Zibibbo"],["Etna","Nerello Mascalese, Nerello Cappuccio; Carricante (Bianco Superiore)"],["Faro","Nerello Mascalese, Nerello Cappuccio, Nocera"],["Malvasia delle Lipari","Malvasia di Lipari, Corinto Nero (passito)"],["Mamertino","Nero d'Avola, Grillo, Inzolia"],["Marsala","Grillo, Catarratto, Inzolia; Pignatello, Nero d'Avola. Vino liquoroso: Fine, Superiore, Vergine, Soleras"],["Menfi","Inzolia, Chardonnay, Nero d'Avola"],["Monreale","Catarratto, Perricone, Nero d'Avola"],["Noto","Moscato Bianco, Nero d'Avola"],["Pantelleria","Zibibbo (Moscato d'Alessandria): Passito e Moscato di Pantelleria"],["Riesi","Nero d'Avola, Inzolia"],["Salaparuta","Nero d'Avola, Catarratto"],["Sambuca di Sicilia","Nero d'Avola, Ansonica"],["Santa Margherita di Belice","Nero d'Avola, Inzolia, Grecanico"],["Sciacca","Inzolia, Nero d'Avola"],["Sicilia","Nero d'Avola, Grillo, Catarratto, Frappato…"],["Siracusa","Moscato Bianco, Nero d'Avola"],["Vittoria","Nero d'Avola, Frappato, Inzolia"]],
+vit:[["Nero d'Avola (Calabrese)","R","Il rosso più diffuso dell'isola.","amarena, prugna, carruba, spezie"],
+["Frappato","R","Leggero e profumato.","fragola, melograno, fiori"],
+["Nerello Mascalese","R","Etna; paragonato al Nebbiolo per finezza.","ciliegia, lampone, rosa, pepe, cenere vulcanica"],
+["Carricante","B","Etna, acidità altissima.","agrumi, anice, idrocarburo con l'età"],
+["Grillo","B","Base del Marsala, oggi anche secco.","agrumi, erbe, sale"],
+["Catarratto","B","Il bianco più coltivato in Sicilia.","agrumi, mela, erbe"],
+["Zibibbo","B","Moscato d'Alessandria, aromatico.","albicocca secca, fico, dattero, miele, zagara"],
+["Malvasia di Lipari","B","Passito delle Eolie.","albicocca, miele, macchia"]]},
+
+{id:"sar",n:"Sardegna",docg:[
+["Vermentino di Gallura","B","Vermentino min. 95%","Suoli granitici del nord-est. Anche Superiore e vendemmia tardiva.","fiori bianchi, agrumi, macchia mediterranea, mandorla amara, sapidità"]],
+doc:[["Alghero","Cagnulari, Torbato, Vermentino, Cannonau"],["Arborea","Sangiovese, Trebbiano"],["Cagliari","Malvasia, Moscato, Monica, Nasco, Vermentino"],["Campidano di Terralba / Terralba","Bovale"],["Cannonau di Sardegna","Cannonau; sottozone Oliena (Nepente), Capo Ferrato, Jerzu"],["Carignano del Sulcis","Carignano"],["Girò di Cagliari","Girò"],["Malvasia di Bosa","Malvasia di Sardegna"],["Mandrolisai","Bovale, Cannonau, Monica"],["Monica di Sardegna","Monica"],["Moscato di Sardegna","Moscato Bianco"],["Moscato di Sorso-Sennori","Moscato Bianco"],["Nasco di Cagliari","Nasco"],["Nuragus di Cagliari","Nuragus"],["Sardegna Semidano","Semidano"],["Vermentino di Sardegna","Vermentino"],["Vernaccia di Oristano","Vernaccia di Oristano (affinamento ossidativo sotto flor)"]],
+vit:[["Cannonau (Grenache)","R","Alcol alto, tannino morbido.","frutti rossi maturi, mirto, macchia, spezie"],
+["Carignano","R","Sulcis, viti a piede franco su sabbia.","mora, prugna, macchia, spezie"],
+["Bovale","R","Colore e tannino.","frutti neri, spezie"],
+["Monica","R","Rosso facile e morbido.","ciliegia, fragola"],
+["Vermentino","B","In Gallura il più sapido.","agrumi, erbe, mandorla amara, sale"],
+["Vernaccia di Oristano","B","Vino ossidativo simile allo Sherry.","mandorla tostata, frutta secca, nota iodata"],
+["Nuragus","B","Antico, leggero.","mela, fiori, erbe"]]}
+];
+const T={R:"Rosso",B:"Bianco",Ro:"Rosato",S:"Spumante",D:"Dolce/passito"};
+/* Equilibrio gustativo, scala 1-5: alcol polialcoli zuccheri | acidità tannino sapidità (0 = assente) */
+const MD={
+"Barolo":"4 3 1|4 5 3","Barbaresco":"4 3 1|4 4 3","Roero":"3 3 1|4 3 3","Gattinara":"4 3 1|4 4 4","Ghemme":"4 3 1|4 4 3",
+"Barbera d'Asti":"4 3 1|5 2 3","Nizza":"4 4 1|4 3 3","Barbera del Monferrato Superiore":"4 3 1|4 3 3","Dogliani":"3 3 1|3 4 3",
+"Diano d'Alba":"3 3 1|3 3 3","Ovada":"4 3 1|3 4 3","Ruchè di Castagnole Monferrato":"4 4 1|3 3 2","Gavi":"3 2 1|4 0 4",
+"Erbaluce di Caluso":"3 2 1|5 0 3","Asti / Moscato d'Asti":"1 3 5|3 0 2","Canelli":"1 3 5|3 0 2","Brachetto d'Acqui / Acqui":"2 3 4|3 1 2",
+"Alta Langa":"3 2 1|5 0 3","Franciacorta":"3 3 1|4 0 3","Oltrepò Pavese Metodo Classico":"3 2 1|4 0 3","Moscato di Scanzo / Scanzo":"4 4 5|3 3 2",
+"Sforzato di Valtellina / Sfursat":"5 5 1|3 4 3","Valtellina Superiore":"3 2 1|4 4 4","Colli Orientali del Friuli Picolit":"4 4 5|3 0 2",
+"Ramandolo":"4 4 4|3 2 2","Rosazzo":"3 3 1|3 0 4","Lison":"3 3 1|3 0 3","Amarone della Valpolicella":"5 5 2|3 4 3",
+"Recioto della Valpolicella":"4 4 5|3 3 2","Bardolino Superiore":"3 2 1|4 2 3","Soave Superiore":"3 3 1|3 0 4","Recioto di Soave":"4 4 5|4 0 2",
+"Recioto di Gambellara":"4 4 5|4 0 2","Conegliano Valdobbiadene Prosecco":"2 3 2|3 0 2","Asolo Prosecco":"2 2 1|4 0 2","Colli di Conegliano":"3 3 1|3 3 3",
+"Colli Euganei Fior d'Arancio":"2 3 5|3 0 2","Montello Rosso / Montello":"4 3 1|3 4 3","Piave Malanotte":"4 3 1|5 4 3","Bagnoli Friularo / Friularo di Bagnoli":"3 2 1|5 4 3",
+"Romagna Albana":"3 3 1|3 1 3","Colli Bolognesi Classico Pignoletto":"3 2 1|4 0 3","Chianti Classico":"4 3 1|4 4 3","Chianti":"3 2 1|4 3 3",
+"Brunello di Montalcino":"4 4 1|4 5 3","Vino Nobile di Montepulciano":"4 3 1|4 4 3","Carmignano":"4 3 1|4 4 3","Morellino di Scansano":"4 3 1|3 3 3",
+"Montecucco Sangiovese":"4 3 1|4 3 3","Vernaccia di San Gimignano":"3 2 1|4 0 4","Elba Aleatico Passito":"4 4 5|3 2 2","Suvereto":"4 4 1|3 4 3",
+"Val di Cornia Rosso":"4 3 1|3 3 3","Montefalco Sagrantino":"4 4 1|4 5 3","Torgiano Rosso Riserva":"4 3 1|4 3 3","Castelli di Jesi Verdicchio Riserva":"4 3 1|4 0 5",
+"Verdicchio di Matelica Riserva":"3 2 1|5 0 5","Conero":"4 4 1|3 4 3","Offida":"4 3 1|4 0 4","Vernaccia di Serrapetrona":"3 3 2|3 2 2",
+"Cesanese del Piglio / Piglio":"4 3 1|3 3 3","Frascati Superiore":"3 3 1|3 0 3","Cannellino di Frascati":"3 3 4|3 0 2",
+"Colline Teramane Montepulciano d'Abruzzo":"4 4 1|3 4 3","Tullum / Terre Tollesi":"4 3 1|3 3 3","Taurasi":"4 3 1|5 5 4","Aglianico del Taburno":"4 3 1|4 4 3",
+"Fiano di Avellino":"3 3 1|4 0 4","Greco di Tufo":"4 3 1|4 1 5","Castel del Monte Nero di Troia Riserva":"4 3 1|3 4 3","Castel del Monte Rosso Riserva":"4 3 1|3 4 3",
+"Castel del Monte Bombino Nero":"3 2 1|4 1 3","Primitivo di Manduria Dolce Naturale":"5 5 5|2 3 2","Aglianico del Vulture Superiore":"4 3 1|5 5 4",
+"Cerasuolo di Vittoria":"3 3 1|4 2 3","Vermentino di Gallura":"4 3 1|3 0 5",
+"Prié Blanc":"2 2 1|5 0 4","Petite Arvine":"3 3 1|4 0 4","Petit Rouge":"3 2 1|3 2 2","Fumin":"3 3 1|4 3 3","Picotendro (Nebbiolo)":"3 2 1|4 3 3",
+"Nebbiolo":"4 3 1|4 5 3","Barbera":"4 3 1|5 2 3","Dolcetto":"3 3 1|2 4 2","Grignolino":"3 2 1|3 4 2","Freisa":"3 2 1|4 3 2","Pelaverga Piccolo":"3 2 1|3 2 2",
+"Arneis":"3 3 1|2 0 3","Cortese":"3 2 1|4 0 4","Timorasso":"4 4 1|4 0 4","Moscato Bianco":"2 3 4|3 0 2","Brachetto":"2 3 4|3 1 2","Vespolina":"3 2 1|3 3 2",
+"Chiavennasca (Nebbiolo)":"3 2 1|4 4 4","Croatina":"3 3 1|3 4 2","Turbiana":"3 3 1|4 0 4","Groppello":"3 2 1|3 2 3","Erbamat":"2 1 1|5 0 3",
+"Lagrein":"4 3 1|3 4 2","Schiava (Vernatsch)":"3 2 1|2 2 2","Teroldego":"3 3 1|4 3 2","Marzemino":"3 3 1|3 2 2","Nosiola":"3 2 1|3 0 3",
+"Gewürztraminer":"4 4 2|2 0 2","Müller-Thurgau":"3 2 1|4 0 3","Friulano (ex Tocai)":"3 3 1|3 0 3","Ribolla Gialla":"3 2 1|5 1 4",
+"Malvasia Istriana":"3 3 1|3 0 4","Vitovska":"3 2 1|4 0 4","Refosco dal Peduncolo Rosso":"3 2 1|4 4 3","Schioppettino":"3 3 1|3 3 3",
+"Pignolo":"4 3 1|4 5 3","Terrano":"3 1 1|5 3 3","Corvina":"3 2 1|4 2 3","Rondinella":"3 2 1|3 2 2","Garganega":"3 3 1|3 0 3","Glera":"2 2 1|3 0 2",
+"Raboso Piave":"3 2 1|5 4 3","Durella":"2 1 1|5 0 3","Vespaiola":"3 2 1|4 0 3","Tai Rosso":"4 3 1|3 2 2","Vermentino":"4 3 1|3 0 4","Pigato":"3 3 1|3 0 4",
+"Rossese":"3 3 1|3 2 3","Bosco":"3 2 1|3 0 4","Lambrusco di Sorbara":"2 2 2|5 1 3","Lambrusco Grasparossa":"2 3 2|3 4 2","Lambrusco Salamino":"2 3 2|4 2 2",
+"Albana":"3 3 1|3 1 3","Sangiovese di Romagna":"4 3 1|3 3 3","Malvasia di Candia aromatica":"3 3 1|3 0 2","Ortrugo":"2 2 1|4 0 3",
+"Sangiovese":"4 3 1|4 4 3","Canaiolo Nero":"3 3 1|3 2 2","Colorino":"3 2 1|3 4 2","Ciliegiolo":"3 3 1|3 2 2","Trebbiano Toscano":"2 2 1|4 0 2",
+"Ansonica":"3 3 1|3 0 4","Aleatico":"4 4 4|3 2 2","Sagrantino":"4 4 1|4 5 3","Grechetto":"3 3 1|3 0 3","Trebbiano Spoletino":"3 3 1|5 0 4",
+"Verdicchio":"3 3 1|4 0 5","Pecorino":"4 3 1|4 0 4","Passerina":"3 3 1|3 0 3","Lacrima":"3 3 1|3 2 2","Vernaccia Nera":"3 3 1|3 2 2",
+"Cesanese":"4 3 1|3 3 3","Malvasia del Lazio (Puntinata)":"3 3 1|3 0 3","Bellone":"3 2 1|4 0 3","Nero Buono":"4 3 1|3 3 2",
+"Montepulciano":"4 4 1|3 4 2","Cerasuolo (Montepulciano rosato)":"3 2 1|4 1 3","Trebbiano Abruzzese":"3 2 1|4 0 3","Cococciola":"2 2 1|4 0 3",
+"Tintilia":"4 3 1|3 4 3","Aglianico":"4 3 1|5 5 4","Fiano":"3 3 1|4 0 4","Greco":"4 3 1|4 1 5","Falanghina":"3 2 1|4 0 3",
+"Piedirosso (Per' e Palummo)":"3 2 1|3 2 3","Coda di Volpe":"3 3 1|2 0 3","Asprinio":"2 1 1|5 0 3","Biancolella":"3 2 1|3 0 4",
+"Primitivo":"5 5 1|2 3 2","Negroamaro":"4 4 1|3 3 3","Nero di Troia (Uva di Troia)":"4 3 1|3 4 3","Susumaniello":"4 3 1|3 3 2","Bombino Nero":"3 2 1|4 1 3",
+"Verdeca":"3 2 1|4 0 3","Minutolo":"3 3 1|3 0 3","Aglianico del Vulture":"4 3 1|5 5 4","Gaglioppo":"4 2 1|3 4 3","Magliocco":"4 3 1|3 4 2",
+"Greco Bianco":"4 4 5|3 0 2","Nero d'Avola (Calabrese)":"4 4 1|3 3 3","Frappato":"3 2 1|3 1 2","Nerello Mascalese":"3 2 1|4 4 4","Carricante":"3 2 1|5 0 5",
+"Grillo":"4 3 1|3 0 4","Catarratto":"3 3 1|3 0 3","Zibibbo":"4 4 5|3 0 2","Malvasia di Lipari":"4 4 5|3 0 3","Cannonau (Grenache)":"5 4 1|2 3 2",
+"Carignano":"4 4 1|3 3 3","Bovale":"4 3 1|3 4 2","Monica":"3 3 1|3 2 2","Vernaccia di Oristano":"5 3 1|2 0 4","Nuragus":"2 2 1|4 0 3"};
+const LV=["","scarso","lieve","medio","marcato","elevato"];
+function pips(n,lab,kind){if(!n)return `<b>${lab}</b><span class="na">${kind}</span>`;
+return `<b>${lab}</b><span class="pips" title="${LV[n]}" aria-label="${lab}: ${LV[n]}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`}
+function bal(k){const x=MD[k];if(!x)return "";const [m,d]=x.split("|").map(s=>s.split(" ").map(Number));
+return `<div><span class="lbl">Equilibrio gustativo</span><div class="bal"><div class="m"><h4>Morbidezze</h4><div class="mt">${pips(m[0],"Alcol")}${pips(m[1],"Polialcoli")}${m[2]<=1?`<b>Zuccheri</b><span class="na">secco</span>`:pips(m[2],"Zuccheri")}</div></div>
+<div class="d"><h4>Durezze</h4><div class="mt">${pips(d[0],"Acidità")}${pips(d[1],"Tannino","assente")}${pips(d[2],"Sapidità")}</div></div></div></div>`}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const F=[
+{id:"cha",n:"Champagne",note:"Clima al limite nord della viticoltura, suoli di gesso (craie). Quattro zone: Montagne de Reims (Pinot Noir), Côte des Blancs (Chardonnay), Vallée de la Marne (Meunier), Côte des Bar. Échelle des crus: 17 villaggi Grand Cru e 42 Premier Cru. Stili: Blanc de Blancs (solo Chardonnay), Blanc de Noirs (solo uve nere), Rosé (anche d'assemblage, unico caso in UE).",
+docg:[["Champagne","S","Chardonnay, Pinot Noir, Meunier (+ Arbane, Petit Meslier, Pinot Blanc, Pinot Gris)","Metodo classico (méthode champenoise). Sans année min. 15 mesi (12 sui lieviti), Millésimé min. 36 mesi. Dosaggi: Brut Nature, Extra Brut, Brut, Extra Dry, Sec, Demi-Sec, Doux. Cuvée de prestige delle Maison.","crosta di pane, brioche, lievito, mela, agrumi, nocciola, burro, gesso"]],
+doc:[["Coteaux Champenois","Chardonnay, Pinot Noir, Meunier (vini fermi)"],["Rosé des Riceys","Pinot Noir (rosato fermo, Côte des Bar)"]],
+vit:[["Chardonnay (Côte des Blancs)","B","Dà finezza, acidità e longevità; base dei Blanc de Blancs.","mela, agrumi, fiori bianchi; con l'età burro e nocciola"],
+["Pinot Noir (Montagne de Reims)","R","Dà struttura, corpo e lunghezza.","piccoli frutti rossi, ciliegia, nota vinosa"],
+["Meunier","R","Germoglia tardi, resiste alle gelate. Dà rotondità e frutto, evolve presto.","mela matura, frutta gialla, spezie dolci"]]},
+
+{id:"als",n:"Alsazia",note:"Vini varietali: il vitigno è scritto in etichetta, bottiglia flûte obbligatoria. Protetta dai Vosgi, è tra le zone più secche di Francia. 51 Grand Cru (lieux-dits). Menzioni dolci: Vendanges Tardives e Sélection de Grains Nobles.",
+docg:[["Alsace","B","Riesling, Gewurztraminer, Pinot Gris, Muscat (i quattro «nobili») + Sylvaner, Pinot Blanc, Auxerrois, Pinot Noir","Bianchi in gran parte secchi, aromatici e minerali. Unico rosso: il Pinot Noir.","fiori, frutta bianca, agrumi, spezie, note minerali"],
+["Alsace Grand Cru","B","Riesling, Gewurztraminer, Pinot Gris, Muscat (salvo eccezioni locali)","51 vigneti delimitati (es. Schlossberg, Rangen, Hengst). Rese più basse, grande longevità.","Riesling: lime, pesca, idrocarburo, pietra focaia · Gewurztraminer: rosa, litchi"],
+["Vendanges Tardives / Sélection de Grains Nobles","D","Riesling, Gewurztraminer, Pinot Gris, Muscat","VT: vendemmia tardiva in surmaturazione. SGN: acini colpiti da Botrytis cinerea, raccolti a mano in più passaggi.","miele, albicocca secca, zafferano, frutta candita, spezie"],
+["Crémant d'Alsace","S","Pinot Blanc, Auxerrois, Riesling, Pinot Gris, Chardonnay, Pinot Noir (il rosé solo Pinot Noir)","Metodo classico, min. 9 mesi sui lieviti.","mela, fiori bianchi, agrumi, brioche"]],
+doc:[["Alsace (con nome di comune o lieu-dit)","stessi vitigni dell'Alsace AOC"],["Alsace Pinot Noir","Pinot Noir"]],
+vit:[["Riesling","B","Acidità tagliente e grande longevità; secco in Alsazia.","lime, pesca bianca, fiori, pietra focaia, idrocarburo (TDN) con l'età"],
+["Gewurztraminer","B","Aromatico, morbido, bassa acidità.","rosa, litchi, chiodi di garofano, zenzero"],
+["Pinot Gris","B","Corposo e rotondo, spesso con residuo.","pera, miele, frutta secca, affumicato"],
+["Muscat d'Alsace","B","Quasi sempre secco, a differenza di altri Moscati.","uva fresca, fiori d'arancio, erbe"],
+["Sylvaner","B","Semplice e fresco.","erbe, mela verde"]]},
+
+{id:"bou",n:"Borgogna",note:"Monovitigno: Pinot Noir per i rossi, Chardonnay per i bianchi. Il concetto chiave è il climat (singola parcella, patrimonio UNESCO dal 2015). Piramide: Régionale → Village → Premier Cru → Grand Cru (33 Grand Cru). Monopole = vigneto di un solo proprietario.",
+docg:[["Chablis","B","Chardonnay 100%","Suoli kimmeridgiani ricchi di fossili marini. Livelli: Petit Chablis, Chablis, Premier Cru, Grand Cru (un'unica AOC con 7 climats: Les Clos, Vaudésir, Valmur, Grenouilles, Blanchot, Bougros, Preuses). Poco o niente legno nuovo.","limone, mela verde, pietra focaia, conchiglia, iodio, gesso"],
+["Côte de Nuits","R","Pinot Noir 100%","I grandi rossi: Gevrey-Chambertin, Morey-Saint-Denis, Chambolle-Musigny, Vougeot, Vosne-Romanée, Nuits-Saint-Georges. Grand Cru come Romanée-Conti, La Tâche, Chambertin, Musigny, Clos de Vougeot.","lampone, ciliegia, viola, rosa, sottobosco, funghi, spezie"],
+["Côte de Beaune rossi","R","Pinot Noir 100%","Pommard (più strutturato), Volnay (più elegante), Beaune, Savigny. Corton è l'unico Grand Cru rosso della Côte de Beaune.","ciliegia, fragola, viola, spezie, terra"],
+["Côte de Beaune bianchi","B","Chardonnay 100%","Meursault, Puligny-Montrachet, Chassagne-Montrachet. Grand Cru: Montrachet, Bâtard-Montrachet, Corton-Charlemagne. Fermentazione e affinamento in barrique, bâtonnage.","burro, nocciola tostata, brioche, pesca, vaniglia, pietra focaia"],
+["Côte Chalonnaise","R","Pinot Noir, Chardonnay, Aligoté","Mercurey, Givry, Rully, Montagny (solo bianco), Bouzeron (unica AOC village per l'Aligoté).","ciliegia, fragola · bianchi: mela, agrumi"],
+["Mâconnais / Pouilly-Fuissé","B","Chardonnay 100%","Bianchi più rotondi e solari. Pouilly-Fuissé ha i Premier Cru dal 2020. Anche Saint-Véran, Viré-Clessé.","pesca, melone, agrumi, nocciola, fiori gialli"],
+["Crémant de Bourgogne","S","Pinot Noir, Chardonnay (+ Aligoté, Gamay)","Metodo classico, min. 9 mesi sui lieviti (Éminent 24, Grand Éminent 36).","mela, agrumi, fiori bianchi, crosta di pane"]],
+doc:[["Bourgogne","Pinot Noir, Chardonnay"],["Bourgogne Aligoté","Aligoté"],["Bouzeron","Aligoté"],["Marsannay","Pinot Noir (anche rosato)"],["Fixin","Pinot Noir"],["Gevrey-Chambertin","Pinot Noir"],["Vosne-Romanée","Pinot Noir"],["Nuits-Saint-Georges","Pinot Noir"],["Aloxe-Corton","Pinot Noir"],["Beaune","Pinot Noir"],["Pommard","Pinot Noir"],["Volnay","Pinot Noir"],["Meursault","Chardonnay"],["Puligny-Montrachet","Chardonnay"],["Santenay","Pinot Noir, Chardonnay"],["Mercurey","Pinot Noir"],["Saint-Véran","Chardonnay"],["Mâcon-Villages","Chardonnay"],["Irancy","Pinot Noir (Yonne)"]],
+vit:[["Pinot Noir","R","Buccia sottile, delicato, sensibilissimo al terroir. Colore scarico, tannino fine.","lampone, ciliegia, fragola, viola, sottobosco, funghi"],
+["Chardonnay","B","Neutro e versatile: trasmette suolo e legno.","mela, agrumi, pesca; burro e nocciola con legno e affinamento"],
+["Aligoté","B","Molto acido; con il crème de cassis si fa il Kir.","limone, mela verde, erbe"]]},
+
+{id:"bea",n:"Beaujolais",note:"A sud della Borgogna, suoli di granito nel nord. Gamay vinificato spesso con macerazione carbonica o semicarbonica. Beaujolais Nouveau in vendita dal terzo giovedì di novembre. Dieci Cru: Saint-Amour, Juliénas, Chénas, Moulin-à-Vent, Fleurie, Chiroubles, Morgon, Régnié, Brouilly, Côte de Brouilly.",
+docg:[["Beaujolais / Beaujolais Nouveau","R","Gamay 100%","Rosso giovane, leggero, da bere fresco. Macerazione carbonica.","fragola, lampone, banana, caramella inglese, viola"],
+["Cru du Beaujolais","R","Gamay 100%","Dieci Cru su granito. Moulin-à-Vent e Morgon (Côte du Py) sono i più strutturati e longevi; Fleurie e Chiroubles i più floreali.","ciliegia, viola, peonia, spezie, nota minerale"]],
+doc:[["Beaujolais-Villages","Gamay"],["Moulin-à-Vent","Gamay"],["Morgon","Gamay"],["Fleurie","Gamay"],["Brouilly","Gamay"],["Juliénas","Gamay"]],
+vit:[["Gamay","R","Acidità alta, tannino basso, frutto esuberante.","fragola, lampone, banana, viola"]]},
+
+{id:"bor",n:"Bordeaux",note:"Uvaggi (assemblage). Rive gauche (Médoc, Graves): suoli di ghiaia, domina il Cabernet Sauvignon. Rive droite (Saint-Émilion, Pomerol): argilla e calcare, domina il Merlot. Classificazione del 1855: 61 châteaux rossi del Médoc + Haut-Brion in 5 Crus, e Sauternes-Barsac (Yquem Premier Cru Supérieur). Saint-Émilion ha una classificazione propria rivista circa ogni 10 anni; Pomerol nessuna.",
+docg:[["Médoc / Haut-Médoc","R","Cabernet Sauvignon prevalente, Merlot, Cabernet Franc, Petit Verdot, Malbec, Carmenère","Comuni: Saint-Estèphe, Pauillac (Lafite, Latour, Mouton), Saint-Julien, Margaux, Listrac, Moulis. Barrique, grande longevità.","ribes nero (cassis), cedro, grafite, tabacco, vaniglia, peperone"],
+["Pessac-Léognan / Graves","R","Rossi: Cabernet Sauvignon, Merlot · Bianchi: Sauvignon Blanc, Sémillon","Château Haut-Brion (unico non Médoc nel 1855). Grandi bianchi secchi in barrique.","Rossi: cassis, tabacco, terra, affumicato · Bianchi: agrumi, cera, vaniglia"],
+["Saint-Émilion / Pomerol","R","Merlot prevalente, Cabernet Franc","Rive droite. Pomerol: argilla blu, Pétrus quasi solo Merlot. Saint-Émilion: Premier Grand Cru Classé A e B.","prugna, ciliegia nera, cioccolato, tartufo, spezie"],
+["Sauternes / Barsac","D","Sémillon, Sauvignon Blanc, Muscadelle","Muffa nobile (Botrytis cinerea) favorita dalle nebbie del Ciron. Vendemmia per tries successive.","miele, albicocca, zafferano, arancia candita, vaniglia"],
+["Entre-Deux-Mers","B","Sauvignon Blanc, Sémillon, Muscadelle","Bianco secco fresco tra Garonna e Dordogna.","agrumi, erba, fiori bianchi"]],
+doc:[["Bordeaux / Bordeaux Supérieur","Merlot, Cabernet Sauvignon, Cabernet Franc"],["Côtes de Bourg","Merlot, Cabernet"],["Blaye – Côtes de Bordeaux","Merlot"],["Fronsac","Merlot, Cabernet Franc"],["Lalande-de-Pomerol","Merlot"],["Margaux","Cabernet Sauvignon, Merlot"],["Pauillac","Cabernet Sauvignon"],["Saint-Julien","Cabernet Sauvignon"],["Saint-Estèphe","Cabernet Sauvignon, Merlot"],["Listrac-Médoc / Moulis","Cabernet Sauvignon, Merlot"],["Cadillac / Loupiac / Sainte-Croix-du-Mont","Sémillon (dolci)"],["Crémant de Bordeaux","Sémillon, Cabernet Franc, Merlot"]],
+vit:[["Cabernet Sauvignon","R","Buccia spessa, matura tardi, tannino e acidità elevati.","ribes nero, cedro, grafite, menta, peperone"],
+["Merlot","R","Matura presto, morbido e alcolico.","prugna, ciliegia nera, cioccolato"],
+["Petit Verdot","R","Tardivo, piccole dosi per colore e spezia.","viola, mora, spezie"],
+["Sémillon","B","Buccia sottile, sensibile alla botrite.","cera, miele, limone, lanolina"],
+["Muscadelle","B","Aromatico, in piccole percentuali.","fiori, uva"]]},
+
+{id:"loi",n:"Valle della Loira",note:"Il fiume più lungo di Francia, oltre 1.000 km. Quattro zone: Pays Nantais (Muscadet), Anjou-Saumur, Touraine (tuffeau, il calcare tenero delle cantine), Centre (Sancerre, Pouilly-Fumé). Clima fresco: vini dall'acidità alta.",
+docg:[["Muscadet Sèvre et Maine","B","Melon de Bourgogne 100%","Affinamento sur lie (sulle fecce fini) fino a primavera: leggero perlage e struttura. Abbinamento classico con le ostriche.","limone, mela verde, lievito, nota salina e iodata"],
+["Sancerre / Pouilly-Fumé","B","Sauvignon Blanc 100% (Sancerre rosso e rosato: Pinot Noir)","Suoli di silex e calcare (terres blanches). «Fumé» richiama la nota di pietra focaia.","pompelmo, bosso, foglia di pomodoro, erba tagliata, pietra focaia"],
+["Vouvray / Savennières","B","Chenin Blanc 100%","Vouvray: da secco a moelleux e spumante. Savennières: secco e austero (Coulée de Serrant è un monopole).","mela cotogna, miele, cera d'api, camomilla, lanolina"],
+["Chinon / Bourgueil / Saumur-Champigny","R","Cabernet Franc (Breton)","Rossi freschi della Touraine e di Saumur.","lampone, viola, peperone verde, grafite"],
+["Coteaux du Layon / Quarts de Chaume / Bonnezeaux","D","Chenin Blanc 100%","Dolci da botrite o passerillage. Quarts de Chaume è l'unico Grand Cru della Loira.","miele, albicocca, mela cotogna, zafferano"],
+["Crémant de Loire / Saumur","S","Chenin Blanc, Chardonnay, Cabernet Franc","Metodo classico, min. 12 mesi sui lieviti per il Crémant.","mela, mela cotogna, fiori, brioche"]],
+doc:[["Anjou","Chenin Blanc, Cabernet Franc"],["Rosé d'Anjou / Cabernet d'Anjou","Grolleau, Cabernet (rosati abboccati)"],["Saumur","Chenin Blanc, Cabernet Franc"],["Touraine","Sauvignon Blanc, Gamay, Côt"],["Montlouis-sur-Loire","Chenin Blanc"],["Menetou-Salon","Sauvignon Blanc, Pinot Noir"],["Quincy / Reuilly","Sauvignon Blanc"],["Gros Plant du Pays Nantais","Folle Blanche"]],
+vit:[["Chenin Blanc","B","Acidità altissima, versatile: secco, dolce, spumante.","mela cotogna, miele, cera d'api, camomilla"],
+["Sauvignon Blanc","B","Aromatico (pirazine e tioli), acido.","pompelmo, bosso, erba, foglia di pomodoro, pietra focaia"],
+["Melon de Bourgogne","B","Neutro: tutto dipende dalle fecce e dal suolo.","limone, mela verde, iodio"],
+["Cabernet Franc","R","Più leggero e profumato del Cabernet Sauvignon.","lampone, viola, peperone verde, grafite"]]},
+
+{id:"rho",n:"Valle del Rodano",note:"Nord (settentrionale): pendii ripidi di granito, monovitigno Syrah per i rossi, Viognier, Marsanne e Roussanne per i bianchi. Sud (meridionale): clima mediterraneo, mistral, uvaggi a base Grenache. Châteauneuf-du-Pape ottenne il primo disciplinare (1923–1936, barone Le Roy).",
+docg:[["Côte-Rôtie","R","Syrah + max 20% Viognier (cofermentato)","Pendii terrazzati: Côte Brune e Côte Blonde. Il Viognier fissa il colore e aggiunge profumo.","viola, pepe nero, olive nere, carne affumicata, lampone"],
+["Hermitage / Crozes-Hermitage","R","Syrah (fino al 15% di Marsanne e Roussanne)","Collina di granito di Hermitage, rossi longevi; Crozes più semplice. Anche grandi bianchi di Marsanne.","mora, pepe nero, cuoio, liquirizia, viola"],
+["Cornas / Saint-Joseph","R","Syrah 100% (Cornas)","Cornas è il rosso più potente e rustico del nord.","frutti neri, pepe, terra, note selvatiche"],
+["Condrieu","B","Viognier 100%","Bianco opulento, bassa acidità. Château-Grillet è un'AOC di un solo proprietario.","albicocca, pesca, acacia, caprifoglio, violetta"],
+["Châteauneuf-du-Pape","R","13 vitigni ammessi; Grenache prevalente, Syrah, Mourvèdre, Cinsault, Counoise…","Ciottoli di fiume (galets roulés) che accumulano calore. Bottiglia con lo stemma papale. Anche bianco.","fragola cotta, lampone maturo, garrigue, pepe, liquirizia, cuoio"],
+["Gigondas / Vacqueyras","R","Grenache, Syrah, Mourvèdre","Cru del Rodano meridionale ai piedi delle Dentelles de Montmirail.","frutti rossi maturi, garrigue, spezie"],
+["Tavel","Ro","Grenache, Cinsault","Unica AOC del Rodano solo per rosato; rosato strutturato e scuro.","fragola, ciliegia, spezie, mandorla"],
+["Muscat de Beaumes-de-Venise","D","Muscat à petits grains","Vin doux naturel: fermentazione bloccata con alcol (mutage).","pesca, fiori d'arancio, miele, uva"]],
+doc:[["Côtes du Rhône / Côtes du Rhône Villages","Grenache, Syrah, Mourvèdre"],["Saint-Péray","Marsanne, Roussanne (anche spumante)"],["Lirac","Grenache, Syrah"],["Rasteau","Grenache (anche VDN)"],["Vinsobres","Grenache, Syrah"],["Cairanne","Grenache, Syrah"],["Ventoux / Luberon","Grenache, Syrah"],["Costières de Nîmes","Grenache, Syrah"],["Clairette de Die","Muscat, Clairette (spumante dolce, metodo ancestrale)"]],
+vit:[["Syrah","R","Colore profondo, tannino fitto. Ama il granito.","viola, pepe nero, olive nere, mora, carne affumicata"],
+["Grenache","R","Alcol alto, colore poco carico, tannino morbido.","fragola cotta, lampone, garrigue, spezie"],
+["Mourvèdre","R","Tardivo, tannico, ama il caldo.","mora, cuoio, selvaggina, garrigue"],
+["Viognier","B","Opulento, profumatissimo, poco acido.","albicocca, pesca, caprifoglio, violetta"],
+["Marsanne","B","Corposo, evolve in note di cera.","pera, mandorla, cera"],
+["Roussanne","B","Più fine e acida della Marsanne.","erbe, tè, pera, fiori"]]},
+
+{id:"pro",n:"Provenza",note:"La più antica regione vinicola francese, fondata dai Greci di Massalia. Circa 90% della produzione è rosato, pallido e secco.",
+docg:[["Côtes de Provence","Ro","Grenache, Cinsault, Syrah, Mourvèdre, Tibouren, Rolle","Rosato chiarissimo da pressatura diretta. Sottozone come Sainte-Victoire e La Londe.","fragola, pesca bianca, agrumi, erbe di garrigue"],
+["Bandol","R","Mourvèdre min. 50%","Rossi min. 18 mesi in legno. Anche rosati di grande struttura.","mora, cuoio, selvaggina, garrigue, liquirizia"]],
+doc:[["Coteaux d'Aix-en-Provence","Grenache, Syrah, Cinsault"],["Coteaux Varois en Provence","Grenache, Cinsault"],["Cassis","Marsanne, Clairette (bianco)"],["Bellet","Rolle, Braquet, Folle Noire (Nizza)"],["Palette","Mourvèdre, Grenache, Clairette"],["Les Baux-de-Provence","Grenache, Syrah"]],
+vit:[["Cinsault","R","Leggero, profumato: ideale per i rosati.","fragola, fiori, mandorla"],
+["Rolle (Vermentino)","B","Bianco sapido mediterraneo.","agrumi, erbe, pera"],
+["Tibouren","R","Autoctono provenzale per rosati.","pesca, erbe, terra"]]},
+
+{id:"lan",n:"Linguadoca-Rossiglione",note:"La regione più vasta di Francia. Rossi da uvaggio mediterraneo e vins doux naturels (VDN): vini dolci mutizzati con alcol, alcuni ossidativi e con nota «rancio». Limoux rivendica il primo spumante della storia (1531).",
+docg:[["Languedoc / Minervois / Corbières","R","Grenache, Syrah, Carignan, Mourvèdre, Cinsault","Rossi caldi e speziati; anche Saint-Chinian, Faugères, Pic Saint-Loup.","frutti neri, garrigue, pepe, liquirizia"],
+["Limoux","S","Mauzac (Blanquette), Chardonnay, Chenin Blanc","Blanquette de Limoux (min. 90% Mauzac) e Crémant de Limoux. La Méthode Ancestrale ha una sola fermentazione in bottiglia.","mela, pera, fiori bianchi, erbe"],
+["Banyuls / Maury / Rivesaltes","D","Grenache Noir (Banyuls Grand Cru min. 75%)","Vin doux naturel rosso. Stili freschi (Rimage) o ossidativi (Tuilé, Hors d'Âge) con note di rancio.","prugna, cacao, caffè, frutta secca, rancio"]],
+doc:[["Picpoul de Pinet","Picpoul (bianco)"],["Pic Saint-Loup","Syrah, Grenache, Mourvèdre"],["Saint-Chinian","Syrah, Grenache, Carignan"],["Faugères","Syrah, Grenache, Carignan"],["Fitou","Carignan, Grenache"],["Collioure","Grenache (secco, stessa zona del Banyuls)"],["Côtes du Roussillon","Grenache, Carignan, Syrah"],["Terrasses du Larzac","Syrah, Grenache"],["La Clape","Bourboulenc, Grenache"],["Muscat de Frontignan","Muscat à petits grains (VDN)"],["Muscat de Rivesaltes","Muscat (VDN)"]],
+vit:[["Carignan","R","Tannico e acido; le vecchie vigne danno vini di carattere.","mora, ciliegia, liquirizia, terra"],
+["Mauzac","B","Base della Blanquette de Limoux.","mela, buccia di mela, pera"],
+["Picpoul","B","Il nome significa «pizzica la lingua»: acidità alta.","limone, mela verde, sale"]]},
+
+{id:"sou",n:"Sud-Ovest",note:"Zona di vitigni autoctoni lontani da Bordeaux: Malbec a Cahors, Tannat a Madiran, Manseng a Jurançon, Négrette a Fronton.",
+docg:[["Cahors","R","Malbec (Côt) min. 70% + Merlot, Tannat","Il «vino nero» storico. Il Malbec è poi diventato famoso in Argentina.","mora, prugna, viola, liquirizia, tabacco"],
+["Madiran","R","Tannat min. 60%","Uno dei vini più tannici del mondo; qui è nata la micro-ossigenazione.","mora, cassis, spezie, cuoio"],
+["Jurançon","D","Petit Manseng, Gros Manseng","Moelleux da appassimento in pianta (passerillage), acidità altissima; anche secco (Jurançon Sec).","ananas, mango, miele, agrumi canditi, spezie"],
+["Monbazillac","D","Sémillon, Sauvignon Blanc, Muscadelle","Dolce botritizzato del Bergeracois.","miele, albicocca, arancia candita"]],
+doc:[["Bergerac","Merlot, Cabernet, Sémillon"],["Pécharmant","Merlot, Cabernet"],["Gaillac","Mauzac, Len de l'El, Duras, Braucol"],["Fronton","Négrette"],["Irouléguy","Tannat, Cabernet (Paesi Baschi)"],["Pacherenc du Vic-Bilh","Petit e Gros Manseng (bianco)"],["Marcillac","Fer Servadou (Mansois)"],["Buzet","Merlot, Cabernet"],["Saussignac","Sémillon (dolce)"]],
+vit:[["Malbec (Côt)","R","Colore quasi nero, tannino deciso.","mora, prugna, viola, liquirizia"],
+["Tannat","R","Tannino ricchissimo.","mora, cassis, spezie, cuoio"],
+["Petit Manseng","B","Acini piccoli e buccia spessa: appassisce in pianta mantenendo acidità.","ananas, mango, miele, agrumi"],
+["Négrette","R","Autoctono di Fronton.","viola, liquirizia, frutti rossi"]]},
+
+{id:"jur",n:"Jura e Savoia",note:"Jura: affinamento ossidativo sotto velo (voile, come il flor), bottiglia clavelin da 62 cl per il Vin Jaune. Savoia: vini alpini freschi e leggeri.",
+docg:[["Vin Jaune / Château-Chalon","B","Savagnin 100%","Affinamento in botte senza colmature, sotto velo di lieviti, almeno 60 mesi; in vendita dopo 6 anni e 3 mesi dalla vendemmia.","noce, curry, mandorla tostata, spezie, funghi"],
+["Vin de Paille","D","Chardonnay, Savagnin, Poulsard, Trousseau","Uve appassite su paglia o graticci per almeno 6 settimane; bottiglia da 37,5 cl.","uvetta, albicocca secca, miele, prugna"],
+["Arbois / Côtes du Jura rossi","R","Poulsard, Trousseau, Pinot Noir","Rossi chiari e delicati. I bianchi possono essere ouillé (colmati) o ossidativi.","fragola, ribes, spezie, terra"],
+["Vin de Savoie","B","Jacquère, Altesse (Roussette), Chasselas; rosso Mondeuse","Vini alpini freschi, cru come Apremont e Chignin.","erbe alpine, agrumi, mela · Mondeuse: pepe, viola"]],
+doc:[["Arbois","Poulsard, Trousseau, Savagnin, Chardonnay"],["Côtes du Jura","Chardonnay, Savagnin, Poulsard"],["L'Étoile","Chardonnay, Savagnin (bianco)"],["Crémant du Jura","Chardonnay, Pinot Noir, Poulsard"],["Macvin du Jura","mosto mutizzato con acquavite di Jura"],["Roussette de Savoie","Altesse"],["Seyssel","Altesse, Molette"],["Bugey","Chardonnay, Gamay, Poulsard"]],
+vit:[["Savagnin","B","Base del Vin Jaune, acidità alta.","noce, mela, curry, spezie"],
+["Poulsard (Ploussard)","R","Rosso pallidissimo, quasi rosato.","fragola, ribes, rosa"],
+["Trousseau","R","Più colore e struttura del Poulsard.","frutti rossi, pepe, terra"],
+["Mondeuse","R","Rosso savoiardo pepato.","pepe, viola, mirtillo"],
+["Jacquère","B","Leggero e vivace.","agrumi, mela verde, erbe"]]},
+
+{id:"cor",n:"Corsica",note:"Isola di influenza italiana: Nielluccio è parente del Sangiovese e il Vermentinu è il Vermentino.",
+docg:[["Patrimonio","R","Rosso: Nielluccio min. 90% · Bianco: Vermentinu","Suoli calcarei nel nord dell'isola.","ciliegia, macchia mediterranea, erbe, spezie"],
+["Ajaccio","R","Sciaccarellu min. 40%","Suoli granitici, rosso leggero e profumato.","lampone, pepe, macchia, fiori"],
+["Muscat du Cap Corse","D","Muscat à petits grains","Vin doux naturel.","agrumi canditi, fiori, miele"]],
+doc:[["Vin de Corse / Corse","Nielluccio, Sciaccarellu, Vermentinu"],["Corse Calvi, Sartène, Porto-Vecchio","Nielluccio, Sciaccarellu, Vermentinu"]],
+vit:[["Nielluccio","R","Sangiovese corso.","ciliegia, viola, erbe"],
+["Sciaccarellu","R","Leggero e pepato.","lampone, pepe, fiori"],
+["Vermentinu","B","Vermentino corso.","agrumi, erbe, mandorla"]]}
+];
+Object.assign(MD,{
+"Champagne":"3 2 1|5 0 3","Alsace":"3 3 1|4 0 3","Alsace Grand Cru":"4 3 2|5 0 4","Vendanges Tardives / Sélection de Grains Nobles":"4 4 5|4 0 3","Crémant d'Alsace":"3 2 1|4 0 3",
+"Chablis":"3 2 1|5 0 5","Côte de Nuits":"3 3 1|4 3 3","Côte de Beaune rossi":"3 3 1|4 3 3","Côte de Beaune bianchi":"4 4 1|4 0 3","Côte Chalonnaise":"3 2 1|4 2 3",
+"Mâconnais / Pouilly-Fuissé":"4 3 1|3 0 3","Crémant de Bourgogne":"3 2 1|4 0 3","Beaujolais / Beaujolais Nouveau":"3 2 1|4 1 2","Cru du Beaujolais":"3 3 1|4 2 3",
+"Médoc / Haut-Médoc":"4 3 1|4 5 3","Pessac-Léognan / Graves":"4 3 1|4 4 3","Saint-Émilion / Pomerol":"4 4 1|3 4 3","Sauternes / Barsac":"4 5 5|4 0 2","Entre-Deux-Mers":"3 2 1|4 0 3",
+"Muscadet Sèvre et Maine":"2 2 1|5 0 5","Sancerre / Pouilly-Fumé":"3 2 1|5 0 4","Vouvray / Savennières":"3 3 2|5 0 4","Chinon / Bourgueil / Saumur-Champigny":"3 2 1|4 3 3",
+"Coteaux du Layon / Quarts de Chaume / Bonnezeaux":"4 4 5|5 0 3","Crémant de Loire / Saumur":"3 2 1|5 0 3",
+"Côte-Rôtie":"4 3 1|4 4 3","Hermitage / Crozes-Hermitage":"4 4 1|4 5 3","Cornas / Saint-Joseph":"4 3 1|4 5 3","Condrieu":"4 4 1|2 0 2","Châteauneuf-du-Pape":"5 4 1|3 4 3",
+"Gigondas / Vacqueyras":"5 4 1|3 4 3","Tavel":"4 3 1|3 1 3","Muscat de Beaumes-de-Venise":"4 4 5|2 0 2","Côtes de Provence":"3 2 1|4 1 3","Bandol":"4 3 1|3 5 3",
+"Languedoc / Minervois / Corbières":"4 3 1|3 3 3","Limoux":"2 2 2|4 0 2","Banyuls / Maury / Rivesaltes":"5 4 5|2 3 2","Cahors":"4 3 1|4 5 3","Madiran":"4 3 1|4 5 3",
+"Jurançon":"4 4 4|5 0 3","Monbazillac":"4 4 5|3 0 2","Vin Jaune / Château-Chalon":"4 3 1|4 0 4","Vin de Paille":"4 4 5|4 0 2","Arbois / Côtes du Jura rossi":"3 2 1|4 2 3",
+"Vin de Savoie":"2 2 1|5 0 3","Patrimonio":"4 3 1|4 3 3","Ajaccio":"3 2 1|3 2 3","Muscat du Cap Corse":"4 4 5|2 0 2",
+"Chardonnay (Côte des Blancs)":"3 2 1|5 0 3","Pinot Noir (Montagne de Reims)":"3 3 1|4 2 3","Meunier":"3 3 1|3 0 2","Riesling":"3 2 1|5 0 4","Gewurztraminer":"4 4 2|2 0 2",
+"Pinot Gris":"4 4 2|3 0 3","Muscat d'Alsace":"3 3 1|3 0 2","Sylvaner":"3 2 1|4 0 3","Pinot Noir":"3 3 1|4 3 3","Chardonnay":"4 3 1|4 0 3","Aligoté":"3 2 1|5 0 3",
+"Gamay":"3 2 1|4 1 2","Cabernet Sauvignon":"4 3 1|4 5 3","Merlot":"4 4 1|3 3 2","Petit Verdot":"4 3 1|4 5 2","Sémillon":"3 4 1|3 0 2","Muscadelle":"2 3 1|3 0 2",
+"Chenin Blanc":"3 3 1|5 0 4","Sauvignon Blanc":"3 2 1|5 0 3","Melon de Bourgogne":"2 2 1|5 0 5","Cabernet Franc":"3 2 1|4 3 3","Syrah":"4 3 1|4 4 3","Grenache":"5 4 1|2 3 2",
+"Mourvèdre":"4 3 1|3 5 3","Viognier":"4 4 1|2 0 2","Marsanne":"4 4 1|2 0 3","Roussanne":"4 3 1|3 0 3","Cinsault":"3 2 1|3 1 2","Rolle (Vermentino)":"3 3 1|3 0 4",
+"Tibouren":"3 2 1|3 1 3","Carignan":"4 3 1|4 4 3","Mauzac":"2 2 1|4 0 2","Picpoul":"3 2 1|5 0 4","Malbec (Côt)":"4 3 1|4 5 3","Tannat":"4 3 1|4 5 3",
+"Petit Manseng":"4 4 3|5 0 3","Négrette":"3 3 1|3 2 2","Savagnin":"4 3 1|4 0 4","Poulsard (Ploussard)":"3 2 1|3 1 2","Trousseau":"3 2 1|4 2 2","Mondeuse":"3 2 1|4 3 3",
+"Jacquère":"2 1 1|5 0 3","Nielluccio":"4 3 1|4 3 3","Sciaccarellu":"3 2 1|3 2 3","Vermentinu":"4 3 1|3 0 4"});
+const TQ=[
+{c:"it",q:"Quale fu la prima DOC italiana (1966)?",a:"Vernaccia di San Gimignano",w:["Brunello di Montalcino","Barolo","Chianti"],e:"Riconosciuta DOC nel 1966, DOCG dal 1993."},
+{c:"it",q:"Quale di questi vini NON era tra le prime DOCG del 1980?",a:"Chianti Classico",w:["Brunello di Montalcino","Vino Nobile di Montepulciano","Barolo"],e:"Le prime furono Brunello, Vino Nobile, Barolo e Barbaresco. Il Chianti arrivò nel 1984."},
+{c:"it",q:"Qual è stato il primo vino bianco DOCG italiano?",a:"Albana di Romagna",w:["Soave Superiore","Gavi","Vernaccia di San Gimignano"],e:"Albana di Romagna, DOCG nel 1987 (oggi Romagna Albana)."},
+{c:"it",q:"In che anno nasce in Italia la legge sulle denominazioni di origine (DOC)?",a:"1963",w:["1924","1980","1992"],e:"DPR 930 del 1963. La DOCG arriva con le prime nomine del 1980, l'IGT nel 1992."},
+{c:"all",q:"Nella scheda di degustazione, quali sono le morbidezze?",a:"Zuccheri, alcoli, polialcoli",w:["Acidità, tannini, sapidità","Alcol, acidità, tannini","Zuccheri, sapidità, acidità"],e:"Le morbidezze si bilanciano con le durezze (acidità, tannini, sostanze sapide)."},
+{c:"all",q:"Quali sono le durezze di un vino?",a:"Acidità, tannini, sostanze sapide",w:["Alcol, glicerina, zuccheri","Acidità, alcol, zuccheri","Tannini, alcol, polialcoli"],e:"In un bianco le durezze sono solo acidità e sapidità; nei rossi si aggiunge il tannino."},
+{c:"all",q:"Nel metodo Martinotti (Charmat) la presa di spuma avviene:",a:"In autoclave",w:["In bottiglia","In barrique","In anfora"],e:"Nel metodo classico invece la rifermentazione avviene in bottiglia."},
+{c:"it",q:"Quanti mesi minimi sui lieviti per un Franciacorta non millesimato?",a:"18 mesi",w:["9 mesi","12 mesi","30 mesi"],e:"Millesimato 30 mesi, Riserva 60."},
+{c:"it",q:"Il Franciacorta Satèn ha una pressione inferiore a:",a:"5 atmosfere",w:["3 atmosfere","6 atmosfere","2 atmosfere"],e:"È ottenuto da sole uve bianche (Chardonnay e Pinot Bianco)."},
+{c:"all",q:"Quale muffa nobile dà origine a Sauternes e Tokaji?",a:"Botrytis cinerea",w:["Saccharomyces cerevisiae","Penicillium roqueforti","Oidio"],e:"Disidrata l'acino e concentra zuccheri e acidità."},
+{c:"it",q:"Come si chiama il Nebbiolo in Valtellina?",a:"Chiavennasca",w:["Spanna","Picotendro","Prünent"],e:"Spanna è il nome in Alto Piemonte, Picotendro in Valle d'Aosta, Prünent in Val d'Ossola."},
+{c:"it",q:"Il Valpolicella Ripasso si ottiene:",a:"Rifermentando il vino sulle vinacce di Amarone o Recioto",w:["Da uve appassite in fruttaio","Con aggiunta di mosto cotto","Con due vendemmie successive"],e:"Le vinacce cedono estratto, alcol e colore."},
+{c:"it",q:"La Gran Selezione è una menzione di quale vino?",a:"Chianti Classico",w:["Brunello di Montalcino","Vino Nobile di Montepulciano","Morellino di Scansano"],e:"Dal 2014, min. 30 mesi di affinamento; dal 2023 min. 90% Sangiovese."},
+{c:"it",q:"Il Marsala è un vino:",a:"Liquoroso (fortificato)",w:["Passito naturale","Spumante","Botritizzato"],e:"Prima DOC siciliana; tipologie Fine, Superiore, Vergine/Soleras."},
+{c:"it",q:"Qual è la DOCG più piccola d'Italia?",a:"Moscato di Scanzo",w:["Ramandolo","Canelli","Tullum"],e:"Rosso passito di Scanzorosciate (BG)."},
+{c:"fr",q:"La classificazione di Bordeaux del 1855 riguardava:",a:"I rossi del Médoc (più Haut-Brion) e i dolci di Sauternes-Barsac",w:["Tutta la Gironda","Solo Saint-Émilion","Solo i vini bianchi"],e:"Nata per l'Esposizione Universale di Parigi; modificata solo nel 1973 (Mouton promosso a Premier Cru)."},
+{c:"fr",q:"Quale château è l'unico Premier Cru Supérieur?",a:"Château d'Yquem",w:["Château Pétrus","Château Margaux","Château Latour"],e:"Sauternes, classificazione del 1855."},
+{c:"fr",q:"Quanti climats Grand Cru ha Chablis?",a:"7",w:["33","17","51"],e:"Les Clos, Vaudésir, Valmur, Grenouilles, Blanchot, Bougros, Preuses. 33 sono i Grand Cru di tutta la Borgogna, 51 quelli dell'Alsazia."},
+{c:"fr",q:"Il Beaujolais Nouveau esce sul mercato:",a:"Il terzo giovedì di novembre",w:["Il primo lunedì di ottobre","A San Martino (11 novembre)","Il 1° gennaio"],e:"Vinificato con macerazione carbonica."},
+{c:"fr",q:"Nella Côte-Rôtie la Syrah può essere cofermentata con fino al 20% di:",a:"Viognier",w:["Marsanne","Grenache","Roussanne"],e:"Il Viognier stabilizza il colore e aggiunge note floreali."},
+{c:"fr",q:"Quale vitigno è il cuore di Cahors?",a:"Malbec (Côt)",w:["Tannat","Cabernet Franc","Négrette"],e:"Il Tannat è il vitigno di Madiran."},
+{c:"fr",q:"Il Muscadet affina tradizionalmente:",a:"Sur lie, sulle fecce fini",w:["In barrique nuova","Sotto velo","In anfora"],e:"Dona struttura e una leggera carbonica."},
+{c:"fr",q:"Il Vin Jaune del Jura si imbottiglia nel:",a:"Clavelin da 62 cl",w:["Flûte da 75 cl","Magnum","Pot lyonnais da 46 cl"],e:"Rappresenta ciò che resta di 1 litro dopo l'evaporazione (la «part des anges»)."},
+{c:"fr",q:"Cosa indica VDN (vin doux naturel)?",a:"Vino dolce la cui fermentazione è bloccata con alcol",w:["Vino da uve appassite","Vino botritizzato","Vino da vendemmia tardiva"],e:"Es. Banyuls, Maury, Muscat de Beaumes-de-Venise."},
+{c:"fr",q:"Nella Côte des Blancs si coltiva soprattutto:",a:"Chardonnay",w:["Pinot Noir","Meunier","Pinot Gris"],e:"La Montagne de Reims è la terra del Pinot Noir, la Vallée de la Marne del Meunier."},
+{c:"fr",q:"Quale AOC del Rodano è riservata solo al rosato?",a:"Tavel",w:["Lirac","Gigondas","Condrieu"],e:"Grenache e Cinsault."},
+{c:"fr",q:"Pomerol è dominato dal vitigno:",a:"Merlot",w:["Cabernet Sauvignon","Malbec","Petit Verdot"],e:"Rive droite; Pomerol non ha una classificazione ufficiale."},
+{c:"all",q:"Quale sentore è tipico del Riesling evoluto?",a:"Idrocarburo (petrolio)",w:["Pipì di gatto","Banana","Cuoio"],e:"Dovuto al TDN, che si sviluppa con l'età."},
+{c:"all",q:"La macerazione carbonica dà tipicamente sentori di:",a:"Banana e caramella inglese",w:["Catrame e liquirizia","Noce e curry","Miele e zafferano"],e:"È tipica del Beaujolais e dei vini novelli."},
+{c:"all",q:"Temperatura di servizio indicativa per uno spumante giovane:",a:"6–8 °C",w:["12–14 °C","16–18 °C","2–4 °C"],e:"I millesimati complessi si servono un po' più alti, 8–10 °C."}];
+
+</script>
+<script>
+/* Scheda AIS: colore | temperatura di servizio | abbinamento */
+const SV={
+"Barolo":"granato con riflessi aranciati|18–20 °C|brasato al Barolo, selvaggina, tajarin al tartufo, formaggi stagionati (Castelmagno)",
+"Barbaresco":"granato|18 °C|arrosti di carni rosse, agnolotti al sugo d'arrosto, finanziera",
+"Roero":"Rosso: rubino-granato · Arneis: paglierino con riflessi verdolini|Rosso 16–18 °C · Arneis 10–12 °C|Rosso: vitello tonnato, carni bianche arrosto · Arneis: antipasti piemontesi, pesce di lago",
+"Gattinara":"granato con riflessi aranciati|18 °C|selvaggina, brasati, formaggi stagionati (Toma, Bettelmatt)",
+"Ghemme":"rubino tendente al granato|18 °C|carni rosse alla griglia, cacciagione, formaggi stagionati",
+"Barbera d'Asti":"rubino intenso con riflessi porpora|16–18 °C|bollito misto, agnolotti, salumi, bagna cauda",
+"Nizza":"rubino intenso tendente al granato|18 °C|brasati, carni rosse, formaggi di media stagionatura",
+"Barbera del Monferrato Superiore":"rubino tendente al granato|16–18 °C|carni rosse, risotto con salsiccia, salumi",
+"Dogliani":"rubino con riflessi violacei|16 °C|salumi, tajarin al ragù, carni bianche",
+"Diano d'Alba":"rubino con riflessi violacei|16 °C|antipasti piemontesi, primi al ragù, carni bianche",
+"Ovada":"rubino intenso tendente al granato|16–18 °C|ravioli al sugo di carne, carni rosse, formaggi",
+"Ruchè di Castagnole Monferrato":"rubino con lievi riflessi violacei|16 °C|carni speziate, cucina orientale, formaggi erborinati",
+"Gavi":"paglierino con riflessi verdolini|10–12 °C|pesce, crostacei, antipasti di mare, trofie al pesto",
+"Erbaluce di Caluso":"Secco: paglierino brillante · Passito: giallo dorato-ambrato|Secco 10–12 °C · Passito 12–14 °C|Secco: pesce di lago, fritture · Passito: pasticceria secca, formaggi erborinati",
+"Asti / Moscato d'Asti":"paglierino brillante, perlage fine|6–8 °C|panettone, torta di nocciole, macedonia",
+"Canelli":"paglierino carico tendente al dorato|8 °C|crostate di frutta, panettone, pasticceria secca",
+"Brachetto d'Acqui / Acqui":"rubino chiaro tendente al rosato, spuma rosata|8 °C|crostate di frutti di bosco, dolci al cioccolato, fragole",
+"Alta Langa":"paglierino brillante, perlage fine e persistente|8 °C|aperitivo, antipasti di pesce, crudi, risotti",
+"Terre Alfieri":"Arneis: paglierino · Nebbiolo: rubino tendente al granato|Arneis 10–12 °C · Nebbiolo 16–18 °C|Arneis: antipasti, pesce · Nebbiolo: carni bianche e rosse, salumi",
+"Franciacorta":"paglierino con riflessi verdolini o dorati, perlage fine|6–8 °C (millesimati 8–10 °C)|aperitivo, crudi di mare, risotti, pesce; tutto pasto",
+"Oltrepò Pavese Metodo Classico":"paglierino · Cruasé: rosato tenue, perlage fine|8 °C|antipasti, salumi delicati, pesce · Cruasé: carni bianche",
+"Moscato di Scanzo / Scanzo":"rubino tendente al granato con riflessi aranciati|14–16 °C|cioccolato fondente, formaggi erborinati, pasticceria secca",
+"Sforzato di Valtellina / Sfursat":"granato intenso con riflessi aranciati|18–20 °C|selvaggina, brasati, Bitto stagionato; meditazione",
+"Valtellina Superiore":"rubino tendente al granato|16–18 °C|pizzoccheri, bresaola, carni alla brace, formaggi",
+"Colli Orientali del Friuli Picolit":"giallo dorato carico|12–14 °C|formaggi erborinati, foie gras, pasticceria secca; meditazione",
+"Ramandolo":"giallo dorato tendente all'ambrato|12 °C|gubana, strudel, Montasio stagionato",
+"Rosazzo":"paglierino carico|10–12 °C|pesce strutturato, carni bianche, prosciutto di San Daniele",
+"Lison":"paglierino con riflessi verdolini|10–12 °C|prosciutto crudo, antipasti, pesce, frittate alle erbe",
+"Amarone della Valpolicella":"granato intenso|18–20 °C|brasati, selvaggina, risotto all'Amarone, Monte Veronese stravecchio; meditazione",
+"Recioto della Valpolicella":"rubino intenso tendente al granato|14–16 °C|dolci al cioccolato, crostate di frutti rossi, pandoro",
+"Bardolino Superiore":"rubino brillante|14–16 °C|salumi, primi al ragù, carni bianche, pesce di lago",
+"Soave Superiore":"paglierino con riflessi verdolini|10–12 °C|risotti, pesce di lago, carni bianche",
+"Recioto di Soave":"giallo dorato intenso|12 °C|pandoro, pasticceria secca, formaggi erborinati",
+"Recioto di Gambellara":"giallo dorato|12 °C|pasticceria secca, dolci da forno",
+"Conegliano Valdobbiadene Prosecco":"paglierino tenue, perlage fine|6–8 °C|aperitivo, antipasti, frittura, sushi",
+"Asolo Prosecco":"paglierino tenue, perlage fine|6–8 °C|aperitivo, antipasti di mare, crudi",
+"Colli di Conegliano":"Rosso: rubino tendente al granato · Bianco: paglierino|Rosso 16–18 °C · Bianco 10–12 °C|Rosso: carni rosse, spiedo · Bianco: antipasti, pesce",
+"Colli Euganei Fior d'Arancio":"paglierino tendente al dorato|6–8 °C (passito 12 °C)|pasticceria, crostate di frutta",
+"Montello Rosso / Montello":"rubino intenso tendente al granato|18 °C|carni rosse, selvaggina, formaggi stagionati",
+"Piave Malanotte":"rubino intenso con riflessi granati|18 °C|selvaggina, brasati, oca, formaggi stagionati",
+"Bagnoli Friularo / Friularo di Bagnoli":"rubino intenso|18 °C|bolliti, carni rosse, selvaggina",
+"Romagna Albana":"Secco: paglierino tendente al dorato · Passito: ambrato|Secco 10–12 °C · Passito 12–14 °C|Secco: cappelletti, pesce · Passito: formaggi erborinati, ciambella romagnola",
+"Colli Bolognesi Classico Pignoletto":"paglierino con riflessi verdolini|8–10 °C|tortellini in brodo, mortadella, fritture",
+"Chianti Classico":"rubino, tendente al granato con l'età|16–18 °C|bistecca alla fiorentina, pappardelle al cinghiale, pecorino",
+"Chianti":"rubino vivace|16 °C|crostini toscani, ribollita, salumi, carni alla griglia",
+"Brunello di Montalcino":"granato|18–20 °C|selvaggina, cinghiale, bistecca, pecorino stagionato",
+"Vino Nobile di Montepulciano":"rubino tendente al granato|18 °C|carni rosse arrosto, cacciagione, pici al ragù",
+"Carmignano":"rubino vivace tendente al granato|18 °C|arrosti, selvaggina da piuma, carni alla brace",
+"Morellino di Scansano":"rubino|16–18 °C|acquacotta, carni alla brace, cinghiale, pecorino",
+"Montecucco Sangiovese":"rubino tendente al granato|18 °C|carni rosse, selvaggina, formaggi stagionati",
+"Vernaccia di San Gimignano":"paglierino con riflessi dorati|10–12 °C|antipasti, pesce, zuppe di legumi, piatti allo zafferano",
+"Elba Aleatico Passito":"rubino intenso|14–16 °C|schiaccia briaca, dolci al cioccolato, crostate",
+"Suvereto":"rubino intenso|18 °C|carni rosse, cacciagione, formaggi stagionati",
+"Val di Cornia Rosso":"rubino intenso|18 °C|carni alla griglia, salumi, pecorino",
+"Montefalco Sagrantino":"rubino intenso tendente al granato|18–20 °C|selvaggina, agnello, cinghiale, formaggi stagionati",
+"Torgiano Rosso Riserva":"rubino tendente al granato|18 °C|carni arrosto, piccione, formaggi stagionati",
+"Castelli di Jesi Verdicchio Riserva":"paglierino carico con riflessi dorati|12 °C|brodetto di pesce, pesce al forno, carni bianche",
+"Verdicchio di Matelica Riserva":"paglierino con riflessi verdolini e dorati|10–12 °C|pesce strutturato, crostacei, carni bianche",
+"Conero":"rubino intenso tendente al granato|18 °C|carni rosse, vincisgrassi, selvaggina",
+"Offida":"Pecorino e Passerina: paglierino · Rosso: rubino intenso|Bianchi 10–12 °C · Rosso 18 °C|Bianchi: olive all'ascolana, pesce · Rosso: carni rosse, brasati",
+"Vernaccia di Serrapetrona":"rubino tendente al granato, spuma violacea|Secco 12–14 °C · Dolce 10 °C|Secco: salumi, carni · Dolce: crostate, ciambellone",
+"Cesanese del Piglio / Piglio":"rubino tendente al granato|16–18 °C|abbacchio, fettuccine al ragù, carni alla brace",
+"Frascati Superiore":"paglierino|10–12 °C|carbonara, cacio e pepe, carciofi, pesce",
+"Cannellino di Frascati":"giallo dorato|10–12 °C|ciambelline al vino, pasticceria secca",
+"Colline Teramane Montepulciano d'Abruzzo":"rubino intenso con riflessi violacei, granato con l'età|18 °C|arrosticini, timballo, agnello, pecorino",
+"Tullum / Terre Tollesi":"Rosso: rubino intenso · Bianchi: paglierino|Rosso 18 °C · Bianchi 10–12 °C|Rosso: carni rosse, arrosticini · Bianchi: pesce",
+"Casauria":"rubino intenso con riflessi granati|18 °C|agnello, carni alla brace, formaggi stagionati",
+"Taurasi":"rubino intenso tendente al granato|18–20 °C|agnello, carni rosse brasate, selvaggina, caciocavallo podolico",
+"Aglianico del Taburno":"rubino intenso|18 °C|carni rosse, ragù napoletano, formaggi stagionati",
+"Fiano di Avellino":"paglierino intenso|10–12 °C|pesce strutturato, crostacei, mozzarella di bufala, carni bianche",
+"Greco di Tufo":"paglierino tendente al dorato|10–12 °C|pesce in umido, frittura di paranza, carni bianche",
+"Castel del Monte Nero di Troia Riserva":"rubino intenso con riflessi violacei, granato con l'età|18 °C|agnello, carni rosse, caciocavallo",
+"Castel del Monte Rosso Riserva":"rubino tendente al granato|18 °C|carni rosse arrosto, selvaggina",
+"Castel del Monte Bombino Nero":"rosa cerasuolo tenue|10–12 °C|orecchiette, zuppe di pesce, antipasti",
+"Primitivo di Manduria Dolce Naturale":"rubino intenso con riflessi granati|14–16 °C|dolci al cioccolato, formaggi erborinati; meditazione",
+"Aglianico del Vulture Superiore":"rubino intenso tendente al granato|18–20 °C|agnello, salsiccia lucana, carni rosse, formaggi stagionati",
+"Cerasuolo di Vittoria":"rosso ciliegia, rubino poco intenso|14–16 °C|tonno, pesce spada, pasta alla Norma, carni bianche",
+"Vermentino di Gallura":"paglierino con riflessi verdolini|10–12 °C|bottarga, pesce, crostacei, zuppa gallurese",
+"Champagne":"paglierino da tenue a dorato, perlage fine e persistente|6–8 °C (millesimati 8–10 °C)|aperitivo, ostriche, crostacei, caviale · Rosé: salmone, carni bianche",
+"Alsace":"paglierino con riflessi verdolini o dorati|10–12 °C|choucroute, tarte flambée, pesce, cucina asiatica",
+"Alsace Grand Cru":"paglierino intenso tendente al dorato|10–12 °C|Riesling: pesce in salsa · Gewurztraminer: Munster, cucina speziata",
+"Vendanges Tardives / Sélection de Grains Nobles":"giallo dorato tendente all'ambrato|10–12 °C|foie gras, formaggi erborinati, tarte aux pommes",
+"Crémant d'Alsace":"paglierino, perlage fine|6–8 °C|aperitivo, kugelhopf salato, antipasti",
+"Chablis":"paglierino con riflessi verdolini|10–12 °C|ostriche, frutti di mare, pesce, gougères",
+"Côte de Nuits":"rubino chiaro tendente al granato|16–18 °C|bœuf bourguignon, coq au vin, selvaggina da piuma, Époisses",
+"Côte de Beaune rossi":"rubino chiaro|16 °C|pollame arrosto, vitello, jambon persillé",
+"Côte de Beaune bianchi":"paglierino tendente al dorato|12–14 °C|astice, pesce in salsa al burro, pollo di Bresse alla crema",
+"Côte Chalonnaise":"Rosso: rubino chiaro · Bianco: paglierino|Rosso 16 °C · Bianco 10–12 °C|carni bianche, pesce, escargots",
+"Mâconnais / Pouilly-Fuissé":"paglierino tendente al dorato|10–12 °C|pesce, carni bianche, formaggi di capra",
+"Crémant de Bourgogne":"paglierino, perlage fine|6–8 °C|aperitivo, gougères, antipasti",
+"Beaujolais / Beaujolais Nouveau":"rubino con vivaci riflessi violacei|12–14 °C|salumi, charcuterie lionese",
+"Cru du Beaujolais":"rubino con riflessi violacei|14–16 °C|carni bianche, andouillette, salumi, formaggi freschi",
+"Médoc / Haut-Médoc":"rubino intenso tendente al granato|18 °C|agnello di Pauillac, entrecôte bordelaise, formaggi stagionati",
+"Pessac-Léognan / Graves":"Rosso: rubino intenso · Bianco: paglierino tendente al dorato|Rosso 18 °C · Bianco 12 °C|Rosso: carni rosse · Bianco: pesce in salsa, astice",
+"Saint-Émilion / Pomerol":"rubino intenso, granato con l'età|18 °C|anatra, carni rosse, tartufo, formaggi",
+"Sauternes / Barsac":"giallo dorato tendente all'ambrato|10–12 °C|foie gras, Roquefort, tarte tatin",
+"Entre-Deux-Mers":"paglierino tenue|8–10 °C|ostriche, frutti di mare, pesce",
+"Muscadet Sèvre et Maine":"paglierino tenue con riflessi verdolini|8–10 °C|ostriche, cozze, frutti di mare",
+"Sancerre / Pouilly-Fumé":"paglierino con riflessi verdolini|10–12 °C|crottin de Chavignol, pesce, asparagi",
+"Vouvray / Savennières":"paglierino tendente al dorato|10–12 °C|pesce in salsa, carni bianche, rillettes",
+"Chinon / Bourgueil / Saumur-Champigny":"rubino con riflessi violacei|14–16 °C|carni bianche, salumi, formaggi di capra",
+"Coteaux du Layon / Quarts de Chaume / Bonnezeaux":"giallo dorato|10–12 °C|foie gras, formaggi erborinati, dolci alla frutta",
+"Crémant de Loire / Saumur":"paglierino, perlage fine|6–8 °C|aperitivo, antipasti, pesce",
+"Côte-Rôtie":"rubino intenso con riflessi violacei|16–18 °C|carni rosse, selvaggina, agnello",
+"Hermitage / Crozes-Hermitage":"rubino intenso, quasi impenetrabile|18 °C|selvaggina, carni brasate, formaggi stagionati",
+"Cornas / Saint-Joseph":"rubino impenetrabile|18 °C|carni alla brace, selvaggina",
+"Condrieu":"giallo dorato|10–12 °C|pesce in salsa, crostacei, cucina speziata, formaggi di capra",
+"Châteauneuf-du-Pape":"rubino intenso tendente al granato|18 °C|agnello alle erbe, daube provenzale, selvaggina",
+"Gigondas / Vacqueyras":"rubino intenso|18 °C|carni rosse, stufati, selvaggina",
+"Tavel":"rosa intenso tendente al cerasuolo|10–12 °C|cucina mediterranea, bouillabaisse, carni bianche",
+"Muscat de Beaumes-de-Venise":"giallo dorato|8–10 °C|dolci alla frutta, melone, formaggi erborinati",
+"Côtes de Provence":"rosa pallido, buccia di cipolla tenue|8–10 °C|aperitivo, bouillabaisse, salade niçoise",
+"Bandol":"rubino intenso tendente al granato|18 °C|agnello, daube, selvaggina",
+"Languedoc / Minervois / Corbières":"rubino intenso|16–18 °C|cassoulet, carni alla brace, salumi",
+"Limoux":"paglierino, perlage fine|6–8 °C|aperitivo, antipasti, dolci leggeri",
+"Banyuls / Maury / Rivesaltes":"rubino tendente al granato; Tuilé con riflessi aranciati|14–16 °C|dolci al cioccolato, formaggi erborinati",
+"Cahors":"rubino quasi nero|18 °C|confit d'anatra, cassoulet, carni rosse",
+"Madiran":"rubino intenso, impenetrabile|18 °C|confit e magret d'anatra, cassoulet, garbure",
+"Jurançon":"giallo dorato|10–12 °C|foie gras, formaggi di pecora dei Pirenei, dolci alla frutta",
+"Monbazillac":"giallo dorato|10–12 °C|foie gras, formaggi erborinati, tarte",
+"Vin Jaune / Château-Chalon":"giallo dorato intenso|14–16 °C|Comté stagionato, pollo di Bresse al Vin Jaune e spugnole",
+"Vin de Paille":"ambrato|10–12 °C|foie gras, dolci con frutta secca, formaggi erborinati",
+"Arbois / Côtes du Jura rossi":"rubino chiaro, quasi rosato (Poulsard)|14–16 °C|salumi, carni bianche, formaggi",
+"Vin de Savoie":"paglierino tenue con riflessi verdolini|8–10 °C|fonduta, raclette, pesce di lago",
+"Patrimonio":"rubino intenso|16–18 °C|salumi corsi, agnello, formaggi di pecora",
+"Ajaccio":"rubino chiaro|16 °C|salumi, carni bianche, pesce in umido",
+"Muscat du Cap Corse":"giallo dorato|8–10 °C|fiadone, dolci alla frutta"};
+Object.assign(MD,{"Terre Alfieri":"3 3 1|4 2 3","Casauria":"4 4 1|3 4 3"});
+/* ===== Scheda analitico-descrittiva AIS: termini ufficiali ===== */
+const SCH=[
+{t:"Esame visivo",id:"vis",p:[
+ {n:"Limpidezza",v:["Velato","Abbastanza limpido","Limpido","Cristallino","Brillante"],h:"Assenza di particelle in sospensione: si osserva il vino controluce."},
+ {n:"Colore (bianchi)",v:["Verdolino","Paglierino","Dorato","Ambrato","Mogano"],h:"Dal più giovane al più evoluto: con l'età e l'ossidazione il bianco si scurisce."},
+ {n:"Colore (rosé)",v:["Fiore di pesco","Ramato","Salmone","Corallo","Peonia"],h:"Dipende dal vitigno e dalla durata del contatto con le bucce."},
+ {n:"Colore (rossi)",v:["Amaranto","Rubino","Carminio","Granato","Aranciato"],h:"Amaranto = vino giovanissimo; Granato e Aranciato = vino evoluto. Carminio è un rosso pieno e vivo."},
+ {n:"Consistenza",note:"solo vini fermi",v:["Scorrevole","Consistente","Viscoso"],h:"Si ruota il calice e si osservano archetti e lacrime: più alcol, glicerina e zuccheri, più il vino è viscoso.",c:"cons"},
+ {n:"Numero catenelle",note:"effervescenza",v:["Scarse","Mediamente numerose","Numerose"],h:"Solo spumanti e frizzanti.",c:"eff"},
+ {n:"Velocità ascesa",note:"effervescenza",v:["Rapida","Media","Lenta"],h:"Attenzione all'ordine: si parte da Rapida.",c:"eff"},
+ {n:"Grana bollicine",note:"effervescenza",v:["Grossolane","Mediamente fini","Fini"],h:"Bollicine fini = lunga permanenza sui lieviti.",c:"eff"},
+ {n:"Persistenza bollicine",note:"effervescenza",v:["Evanescenti","Mediamente persistenti","Persistenti"],h:"Quanto dura il perlage nel calice.",c:"eff"}]},
+{t:"Esame olfattivo",id:"olf",p:[
+ {n:"Intensità",v:["Moderatamente intenso","Intenso","Molto intenso"],h:"Quanto sono forti i profumi appena si avvicina il naso."},
+ {n:"Descrittori",free:1,v:["Aromatico","Varietale","Fruttato","Floreale","Vegetale","Fragrante","Speziato","Pasticceria/Panificazione","Empireumatico"],
+  h:"Non è una scala ma un elenco di famiglie: si indicano quelle riconosciute. Aromatico = profumo dell'uva (Moscato, Malvasia, Gewürztraminer, Brachetto). Varietale = tipico del vitigno. Fragrante = crosta di pane, lievito. Empireumatico = tostato, caffè, cacao, fumo."},
+ {n:"Complessità",v:["Moderatamente complesso","Complesso","Ampio"],h:"Numero e varietà dei profumi percepiti."},
+ {n:"Qualità olfattiva",v:["Accettabile","Buono","Distinto","Ottimo","Eccellente"],h:"Giudizio sulla finezza ed eleganza dei profumi.",c:"qual"}]},
+{t:"Esame gusto-olfattivo",id:"gus",p:[
+ {n:"Dolcezza",g:"m",v:["Secco","Poco dolce","Moderatamente dolce","Dolce","Molto dolce"],h:"Morbidezza: zuccheri residui."},
+ {n:"Alcolicità",g:"m",v:["Poco caldo","Moderatamente caldo","Caldo","Molto caldo","Alcolico"],h:"Morbidezza: sensazione di calore data dall'alcol etilico."},
+ {n:"Rotondità",g:"m",v:["Poco morbido","Moderatamente morbido","Morbido","Vellutato","Pastoso"],h:"Morbidezza: polialcoli (glicerina). Pastoso è tipico dei grandi passiti."},
+ {n:"Acidità",g:"d",v:["Poco fresco","Moderatamente fresco","Fresco","Vibrante","Acidulo"],h:"Durezza: freschezza data dagli acidi; fa salivare."},
+ {n:"Tannicità",g:"d",v:["Poco tannico","Moderatamente tannico","Tannico","Tenace","Astringente"],h:"Durezza: solo nei rossi, si sente come secchezza su gengive e lingua."},
+ {n:"Sapidità",g:"d",v:["Poco sapido","Moderatamente sapido","Sapido","Saporito","Salato"],h:"Durezza: sali minerali, sensazione salina."},
+ {n:"Effervescenza",note:"solo spumanti e frizzanti",v:["Delicata","Moderata","Vivace","Esuberante","Incisiva"],h:"Come la carbonica si sente in bocca.",c:"eff"},
+ {n:"Intensità",v:["Moderatamente intenso","Intenso","Molto intenso"],h:"Forza delle sensazioni gusto-olfattive."},
+ {n:"Struttura",v:["Di medio corpo","Di corpo pieno","Robusto"],h:"Il «corpo»: estratto, alcol, polifenoli."},
+ {n:"Equilibrio",v:["Poco equilibrato","Mediamente equilibrato","Equilibrato"],h:"Rapporto tra morbidezze e durezze.",c:"qual2"},
+ {n:"Persistenza",v:["Moderatamente persistente","Persistente","Molto persistente"],h:"Quanto durano le sensazioni dopo aver deglutito (PAI)."},
+ {n:"Qualità gusto-olfattiva",v:["Accettabile","Buono","Distinto","Ottimo","Eccellente"],h:"Giudizio su finezza ed eleganza in bocca.",c:"qual"}]},
+{t:"Considerazioni finali",id:"fin",p:[
+ {n:"Stato evolutivo",v:["Pronto","Maturo"],h:"Pronto = da bere ora, può ancora evolvere; Maturo = al suo apice."},
+ {n:"Armonia",v:["Poco armonico","Mediamente armonico","Armonico"],h:"Giudizio d'insieme su tutte le fasi dell'esame.",c:"qual2"},
+ {n:"Qualità complessiva",v:["Accettabile","Buono","Distinto","Ottimo","Eccellente"],h:"Valutazione finale del vino.",c:"qual"}]}];
+const PAR=SCH.flatMap(s=>s.p.map(p=>({...p,sez:s.t})));
+const G=n=>SCH[2].p.find(p=>p.n===n).v;
+/* dal punteggio 1-5 dell'atlante al termine della scheda */
+const MAPI=[0,0,1,1,2,3];
+function term(i,v,all){if(i===2)return G("Dolcezza")[v-1];if(i===4&&!v)return "";
+const nm=["Alcolicità","Rotondità","","Acidità","Tannicità","Sapidità"][i];
+if(i===1&&all&&all[2]>=4&&v>=4)return "Pastoso";return G(nm)[MAPI[v]]}
+const vals=k=>MD[k]?MD[k].split("|").flatMap(s=>s.split(" ").map(Number)):null;
+function prof(k,t){const v=vals(k);if(!v)return null;
+const st=v[0]+v[1]+(t==="R"||v[4]>=3?v[4]:v[5]);const lv=st<=9?0:st<=11?1:2;const cons=v[0]+v[1]+v[2];
+return{dol:term(2,v[2]),alc:term(0,v[0]),rot:term(1,v[1],v),aci:term(3,v[3]),tan:term(4,v[4]),sap:term(5,v[5]),
+str:G("Struttura")[lv],int:G("Intensità")[lv],per:G("Persistenza")[lv],cons:cons<=5?"Scorrevole":cons<=10?"Consistente":"Viscoso"}}
+function gust(k,t){const p=prof(k,t);if(!p)return "";return [p.dol,p.alc,p.rot,p.aci,p.tan,p.sap].filter(Boolean).join(", ")+` · ${p.int} · ${p.str} · ${p.per}`}
+/* colore con i soli termini della scheda */
+const CW={verdolin:"Verdolino",paglierin:"Paglierino",dorat:"Dorato",ambrat:"Ambrato",mogano:"Mogano",amaranto:"Amaranto",rubino:"Rubino",carminio:"Carminio",granat:"Granato",aranciat:"Aranciato",
+"fiore di pesco":"Fiore di pesco",ramat:"Ramato",salmone:"Salmone",corallo:"Corallo",peonia:"Peonia",cerasuolo:"Corallo","buccia di cipolla":"Ramato",pallido:"Fiore di pesco","rosso ciliegia":"Rubino","rosato tenue":"Fiore di pesco"};
+function colTerm(s){const hits=Object.entries(CW).map(([k,v])=>[s.toLowerCase().indexOf(k),v]).filter(h=>h[0]>=0).sort((a,b)=>a[0]-b[0]);
+const u=[...new Set(hits.map(h=>h[1]))];if(!u.length)return s;return u.length>1&&u[1]!==u[0]&&/tendente|con l'età|evolve/.test(s)?`${u[0]}, tende ${/^[AEIOU]/.test(u[1])?"all'":"al "}${u[1]} con l'evoluzione`:u[0]}
+function colore(k){const sv=SV[k];if(!sv)return "";return sv.split("|")[0].split(" · ").map(p=>{const m=p.match(/^([^:]+):\s*(.*)$/);return m?`${m[1]}: ${colTerm(m[2])}`:colTerm(p)}).join(" · ")}
+const colMain=k=>{const c=colore(k);return c.includes(":")?null:c.split(",")[0]};
+function calice(t,k){const v=vals(k)||[3,3,1,3,3,3];
+if(t==="S")return "flûte o tulipano da spumante";if(t==="D")return "calice piccolo da passito";
+if(t==="Ro")return "tulipano medio";if(t==="B")return v[0]+v[1]>=7?"tulipano ampio (bianchi strutturati)":"tulipano piccolo (bianchi giovani)";
+return v[0]+v[4]>=8?"ballon (rossi strutturati e longevi)":"tulipano ampio (rossi di medio corpo)"}
+const effG=k=>/Prosecco|Asti|Canelli|Brachetto|Fior d'Arancio|Serrapetrona/.test(k)?(/Moscato d'Asti/.test(k)?"Delicata (Moscato d'Asti) · Vivace (Asti)":"Vivace"):"Moderata";
+function scheda(k,t,s){const sv=SV[k]?SV[k].split("|"):null;const p=prof(k,t);
+const vis=[colore(k),t==="S"?"catenelle Numerose, bollicine Fini e Persistenti":p?.cons].filter(Boolean).join(" · ");
+return `<div class="ais"><span class="lbl">Scheda di degustazione AIS</span>
+${vis?`<div class="ar"><span>Esame visivo</span><div>${esc(vis)}</div></div>`:""}
+<div class="ar"><span>Esame olfattivo</span>${chips(s)}</div>
+${p?`<div class="ar"><span>Gusto-olfattivo</span><div>${esc(gust(k,t))}${t==="S"?` · effervescenza ${effG(k)}`:""}</div></div>`:""}
+</div>${bal(k,t)}
+${sv?`<div class="serv"><div><span class="lbl">Servizio</span>${esc(sv[1])} · ${calice(t,k)}</div><div><span class="lbl">Abbinamento</span>${esc(sv[2])}</div></div>`:""}`}
+/* equilibrio con i termini ufficiali */
+bal=function(k,t){const v=vals(k);if(!v)return "";
+const row=(lab,n,i)=>`<b>${lab}</b>${n?`<span class="pips" aria-label="${lab}">${[1,2,3,4,5].map(j=>`<i class="${j<=n?"on":""}"></i>`).join("")}</span><small>${term(i,n,v)}</small>`:`<span class="na">assente</span><small></small>`}`;
+return `<div><span class="lbl">Equilibrio gustativo</span><div class="bal"><div class="m"><h4>Morbidezze</h4><div class="mt">${row("Dolcezza",v[2],2)}${row("Alcolicità",v[0],0)}${row("Rotondità",v[1],1)}</div></div>
+<div class="d"><h4>Durezze</h4><div class="mt">${row("Acidità",v[3],3)}${row("Tannicità",v[4],4)}${row("Sapidità",v[5],5)}</div></div></div></div>`};
+/* ===== stile aggiuntivo ===== */
+document.head.insertAdjacentHTML("beforeend",`<style>
+:root{--eff:#6f9a2a;--cons:#7d4f8f;--qual:#c9466b;--band:#4b5560}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--eff:#a6cf5f;--cons:#c39ad3;--qual:#ee86a3;--band:#9aa6b2}}
+:root[data-theme="dark"]{--eff:#a6cf5f;--cons:#c39ad3;--qual:#ee86a3;--band:#9aa6b2}
+.mt{grid-template-columns:minmax(0,1fr) auto}.mt small{grid-column:1/-1;font-size:11.5px;color:var(--fg);margin:-1px 0 3px}
+.sch{display:flex;flex-direction:column;gap:14px}
+.sez{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.sez>h3{margin:0;padding:8px 14px;background:var(--band);color:var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.par{padding:10px 14px;border-top:1px solid var(--line);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
+.par h4{margin:0;font-family:var(--display);font-size:18px;font-weight:500}
+.par h4 em{font-family:var(--body);font-style:normal;font-size:11px;color:var(--muted);margin-left:6px}
+.par ol{margin:0;padding-left:20px;font-size:14px}.par ol li::marker{color:var(--muted);font-family:var(--mono);font-size:11px}
+.par ul{margin:0;padding-left:18px;font-size:14px;columns:2;column-gap:14px}
+.par p{margin:0;font-size:12.5px;color:var(--muted)}
+.par.eff{box-shadow:inset 4px 0 0 var(--eff)}.par.cons{box-shadow:inset 4px 0 0 var(--cons)}.par.qual,.par.qual2{box-shadow:inset 4px 0 0 var(--qual)}
+.par .grp{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}.grp.m{color:var(--sweet)}.grp.d{color:var(--sparkle)}
+.slots{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;border:1px dashed var(--line);border-radius:8px}
+.slots span{background:var(--fg);color:var(--bg);border-radius:6px;padding:5px 9px;font-size:13.5px}
+.slots span.ok{background:var(--sparkle)}.slots span.ko{background:var(--wine)}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pool button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:7px 11px;font-size:14px}
+.pool button[disabled]{opacity:.3}.pool button.sel{background:var(--fg);color:var(--bg)}
+.sol{font-size:14px}.sol b{color:var(--sparkle)}
+</style>`);
+const C={it:{n:"Italia",top:"DOCG",low:"DOC",data:R,def:"cam"},fr:{n:"Francia",top:"AOC principali",low:"Altre AOC",data:F,def:"bor"}};
+let cty="it",cur="cam",tab="docg",mode="atlas",known={},scope="all",qtype="mix";
+try{known=JSON.parse(localStorage.getItem("known")||"{}")}catch(e){}
+const saveKnown=()=>{try{localStorage.setItem("known",JSON.stringify(known))}catch(e){}};
+let ERR=[];try{ERR=JSON.parse(localStorage.getItem("errori")||"[]")}catch(e){}
+const saveErr=()=>{try{localStorage.setItem("errori",JSON.stringify(ERR.slice(-60)))}catch(e){}};
+const chips=s=>`<div class="chips">${s.split(/,\s*|\s·\s/).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function docgCard(d,reg){return `<article class="card ${known[d[0]]?"known":""}">${reg?`<span class="reg">${esc(reg)}</span>`:""}<h3>${esc(d[0])}<i class="dot t-${d[1]}" title="${T[d[1]]}"></i></h3>
+<div><span class="lbl">Vitigni</span><div class="v">${esc(d[2])}</div></div>
+<div><span class="lbl">Caratteristiche</span><div class="c">${esc(d[3])}</div></div>
+${scheda(d[0],d[1],d[4])}</article>`}
+function vitCard(v,reg){return `<article class="card">${reg?`<span class="reg">${esc(reg)}</span>`:""}<h3>${esc(v[0])}<i class="dot t-${v[1]}" title="${T[v[1]]}"></i></h3>
+<div class="c">${esc(v[2])}</div><div><span class="lbl">Sentori</span>${chips(v[3])}</div>${bal(v[0],v[1])}
+${MD[v[0]]?`<div class="c"><span class="lbl">Esame gusto-olfattivo tipico</span>${esc(gust(v[0],v[1]))}</div>`:""}</article>`}
+function docList(arr){return arr.length?`<div class="doclist">${arr.map(d=>`<div><b>${esc(d[0])}</b><small>${esc(d[1])}</small></div>`).join("")}</div>`:`<p class="empty">Nessuna denominazione in questo elenco.</p>`}
+function seg(id,items,val,attr){return `<div class="seg" id="${id}">${items.map(([k,l])=>`<button aria-pressed="${k===val}" data-${attr}="${k}">${l}</button>`).join("")}</div>`}
+function nav(){const atlas=mode==="atlas";const q=$("#q").value.trim();
+$("#country").hidden=!atlas;$("#regions").hidden=!atlas;
+$("#country").innerHTML=Object.entries(C).map(([k,c])=>`<button aria-pressed="${k===cty&&!q}" data-c="${k}">${c.n}</button>`).join("");
+$("#country").querySelectorAll("button").forEach(b=>b.onclick=()=>{cty=b.dataset.c;cur=C[cty].def;tab="docg";$("#q").value="";render()});
+$("#regions").innerHTML=C[cty].data.map(r=>`<button aria-pressed="${r.id===cur&&!q}" data-id="${r.id}">${esc(r.n)}</button>`).join("");
+$("#regions").querySelectorAll("button").forEach(b=>b.onclick=()=>{cur=b.dataset.id;$("#q").value="";render()});
+$("#modes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode))}
+function render(){nav();const q=$("#q").value.trim().toLowerCase();
+if(mode==="scheda")return schedaView();if(mode==="flash")return flash();if(mode==="quiz")return quiz();if(q)return search(q);
+const c=C[cty],r=c.data.find(x=>x.id===cur);
+const body=tab==="docg"?(r.docg.length?`<div class="grid">${r.docg.map(d=>docgCard(d)).join("")}</div>`:`<p class="empty">Questa regione non ha ${c.top}.</p>`)
+ :tab==="doc"?docList(r.doc):`<div class="grid">${r.vit.map(v=>vitCard(v)).join("")}</div>`;
+$("#main").innerHTML=`<section class="stack"><div class="rhead"><h2>${esc(r.n)}</h2><span class="counts">${r.docg.length} ${cty==="it"?"DOCG":"AOC princ."} · ${r.doc.length} ${c.low} · ${r.vit.length} vitigni</span></div>
+${r.note?`<p class="rnote">${esc(r.note)}</p>`:""}
+<div class="tabs" role="tablist">${[["docg",c.top],["doc",c.low],["vit","Vitigni e sentori"]].map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" data-t="${k}">${l}</button>`).join("")}</div>${body}</section>`;
+$("#main").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()})}
+function search(q){const m=a=>(a.join(" ")+" "+(SV[a[0]]||"")).toLowerCase().includes(q);let g=[],d=[],v=[];
+[...R,...F].forEach(r=>{r.docg.filter(m).forEach(x=>g.push(docgCard(x,r.n)));r.doc.filter(m).forEach(x=>d.push([x,r.n]));r.vit.filter(m).forEach(x=>v.push(vitCard(x,r.n)))});
+$("#main").innerHTML=`<section class="stack"><div class="rhead"><h2>«${esc(q)}»</h2><span class="counts">${g.length} vini · ${d.length} denominazioni · ${v.length} vitigni</span></div>
+${g.length?`<span class="lbl">DOCG e AOC principali</span><div class="grid">${g.join("")}</div>`:""}
+${v.length?`<span class="lbl">Vitigni</span><div class="grid">${v.join("")}</div>`:""}
+${d.length?`<span class="lbl">DOC e altre AOC</span><div class="doclist">${d.map(([x,n])=>`<div><span class="reg">${esc(n)}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join("")}</div>`:""}
+${!g.length&&!d.length&&!v.length?`<p class="empty">Nessun risultato. Prova con un vitigno, un sentore o un piatto.</p>`:""}</section>`}
+/* ---------- mazzo comune ---------- */
+const deck=[];[["it",R],["fr",F]].forEach(([c,arr])=>arr.forEach(r=>{r.docg.forEach(d=>deck.push({k:d[0],r:r.n,t:d[1],v:d[2],c:d[3],s:d[4],kind:"Vino",co:c}));r.vit.forEach(v=>deck.push({k:v[0],r:r.n,t:v[1],v:"",c:v[2],s:v[3],kind:"Vitigno",co:c}))}));
+const inScope=x=>scope==="all"||x.co===scope;
+const scopeSeg=()=>seg("scope",[["all","Italia + Francia"],["it","Italia"],["fr","Francia"]],scope,"s");
+function bindScope(after){$("#main").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{scope=b.dataset.s;after()})}
+/* ---------- flashcard ---------- */
+let fi=-1,show=false,fset="all";
+function pick(){const base=deck.filter(x=>inScope(x)&&(fset==="all"||x.kind===fset));const pool=base.filter(x=>!known[x.k]);const src=pool.length?pool:base;fi=deck.indexOf(rnd(src));show=false}
+function flash(){if(fi<0||!inScope(deck[fi]))pick();const c=deck[fi];const tot=deck.filter(inScope);const nk=tot.filter(x=>known[x.k]).length;
+const lab=c.kind==="Vino"?(c.co==="it"?"DOCG":"AOC"):"Vitigno";
+$("#main").innerHTML=`<section class="stack">${scopeSeg()}${seg("fset",[["all","Tutto"],["Vino","Solo vini"],["Vitigno","Solo vitigni"]],fset,"f")}
+<div class="flash"><span class="reg">${lab} · ${esc(c.r)} · ${T[c.t]}</span><div class="q">${esc(c.k)}</div>
+${show?`<div class="ans">${c.v?`<div><span class="lbl">Vitigni</span><div class="v">${esc(c.v)}</div></div>`:""}<div><span class="lbl">Caratteristiche</span><div class="c">${esc(c.c)}</div></div>${c.kind==="Vino"?scheda(c.k,c.t,c.s):`<div><span class="lbl">Sentori</span>${chips(c.s)}</div>${bal(c.k,c.t)}`}</div>`
+:`<p class="sub">Prova a ricordare ${c.v?"uvaggio, affinamento, colore, ":""}sentori, equilibrio${c.kind==="Vino"?", servizio e abbinamento":""}, poi scopri la risposta.</p>`}
+<div class="frow">${show?`<button class="btn" id="fk">La so ✓</button><button class="btn ghost" id="fn">Da ripassare →</button>`:`<button class="btn" id="fs">Mostra risposta</button><button class="btn ghost" id="fn">Salta</button>`}</div>
+<span class="score">Già imparate: ${nk} su ${tot.length}${nk?` · <button class="btn ghost small" id="fr">Azzera</button>`:""}</span></div></section>`;
+const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+on("fs",()=>{show=true;flash()});on("fn",()=>{pick();flash()});on("fk",()=>{known[c.k]=1;saveKnown();pick();flash()});
+on("fr",()=>{tot.forEach(x=>delete known[x.k]);saveKnown();flash()});
+bindScope(()=>{pick();flash()});
+$("#main").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fset=b.dataset.f;pick();flash()})}
+/* ---------- quiz ---------- */
+const N=10;let QZ=null;
+function mk(q,a,pool,e){const w=sh([...new Set(pool)].filter(x=>x!==a)).slice(0,3);if(w.length<3)return null;return{q,a,opts:sh([a,...w]),e}}
+function tv(k,i){const x=MD[k];if(!x)return null;const [m,d]=x.split("|").map(s=>s.split(" ").map(Number));return [...m,...d][i]}
+/* degustazione alla cieca: colore + profumi + gusto -> quale vino? */
+function blind(){const W=deck.filter(x=>x.kind==="Vino"&&inScope(x)&&SV[x.k]&&MD[x.k]);if(!W.length)return null;const x=rnd(W);
+const same=W.filter(y=>y.t===x.t&&y.k!==x.k);const pool=same.length>=3?same:W.filter(y=>y.k!==x.k);
+const w=sh(pool).slice(0,3).map(y=>y.k);if(w.length<3)return null;const sv=SV[x.k].split("|");const pr=prof(x.k,x.t);
+return{blind:1,q:"Degustazione alla cieca: di quale vino si tratta?",vis:[colore(x.k),x.t==="S"?"catenelle Numerose, bollicine Fini e Persistenti":pr.cons].join(" · "),olf:x.s,gus:gust(x.k,x.t)+(x.t==="S"?` · effervescenza ${effG(x.k)}`:""),a:x.k,opts:sh([x.k,...w]),
+e:`${x.k} (${x.r}): ${x.v}. Servizio ${sv[1]}; abbinamento: ${sv[2]}.`}}
+const GEN=[
+()=>{const W=deck.filter(x=>x.kind==="Vino"&&inScope(x));const x=rnd(W);return mk(`Quali vitigni concorrono a «${x.k}»?`,x.v,W.filter(y=>y.co===x.co).map(y=>y.v),`${x.k} (${x.r}): ${x.c}`)},
+()=>{const W=deck.filter(x=>x.kind==="Vino"&&inScope(x));const x=rnd(W);return mk(`In quale regione si produce «${x.k}»?`,x.r,C[x.co].data.map(r=>r.n),`${x.k}: ${x.v}.`)},
+()=>{const W=deck.filter(x=>inScope(x));const x=rnd(W);return mk(`Quale ${x.kind==="Vino"?"vino":"vitigno"} ha questi sentori tipici: ${x.s}?`,x.k,W.filter(y=>y.kind===x.kind).map(y=>y.k),`${x.k} (${x.r}). ${x.c}`)},
+()=>{const i=rnd([3,4,5,0]);const W=deck.filter(x=>inScope(x)&&tv(x.k,i)!=null);const hi=W.filter(x=>tv(x.k,i)>=4);if(!hi.length)return null;const x=rnd(hi);const v=tv(x.k,i);
+const seenK=new Set([x.k]);const lo=sh(W.filter(y=>tv(y.k,i)<=v-2)).filter(y=>!seenK.has(y.k)&&seenK.add(y.k)).slice(0,3);if(lo.length<3)return null;const all=[x,...lo];
+return{q:`Quale di questi ha ${i===0?"l'alcolicità":i===3?"l'acidità":i===4?"la tannicità":"la sapidità"} più marcata?`,a:x.k,opts:sh(all.map(y=>y.k)),e:all.map(y=>`${y.k}: ${term(i,tv(y.k,i),vals(y.k))||"non presente"}`).join(" · ")}},
+()=>{const regs=(scope==="fr"?F:scope==="it"?R:[...R,...F]);const r=rnd(regs.filter(r=>r.doc.length));const d=rnd(r.doc);const co=R.includes(r)?"it":"fr";
+return mk(`Vitigni principali della denominazione «${d[0]}»?`,d[1],C[co].data.flatMap(x=>x.doc.map(y=>y[1])),`${d[0]} (${r.n}).`)},
+()=>{const t=rnd(TQ.filter(t=>scope==="all"||t.c===scope||t.c==="all"));return{q:t.q,a:t.a,opts:sh([t.a,...t.w]),e:t.e,th:1}},
+()=>{const W=deck.filter(x=>x.kind==="Vino"&&inScope(x)&&SV[x.k]);const x=rnd(W);const ab=SV[x.k].split("|")[2];
+return mk(`Quale abbinamento è indicato per «${x.k}»?`,ab,W.filter(y=>y.t!==x.t).map(y=>SV[y.k].split("|")[2]),`${x.k}: ${T[x.t].toLowerCase()}, servito a ${SV[x.k].split("|")[1]}.`)},
+()=>{const W=deck.filter(x=>x.kind==="Vino"&&inScope(x)&&SV[x.k]&&colMain(x.k));const x=rnd(W);const a=colMain(x.k);const L=PAR.slice(1,4).find(p=>p.v.includes(a));
+return mk(`Che colore (termine della scheda AIS) ha tipicamente «${x.k}»?`,a,L.v,`${x.k}: ${colore(x.k)}. Scala ${L.n}: ${L.v.join(" → ")}.`)},
+blind];
+function newQuiz(list){if(list){QZ={qs:sh(list).map(q=>({...q,opts:sh(q.opts)})),i:0,score:0,ans:null,wrong:[],review:1};return}
+const qs=[],seen=new Set();let tries=0,theory=0;
+while(qs.length<N&&tries<400){tries++;let g;
+if(qtype==="blind")g=blind;else if(qtype==="scheda")g=rnd(SQ);else g=qs.length%3===2?GEN[5]:rnd([0,1,2,3,4,6,7,8,8].map(i=>GEN[i]));
+const x=g();if(!x||seen.has(x.q+x.a))continue;if(x.th&&theory>=4&&qtype!=="scheda")continue;if(x.th)theory++;seen.add(x.q+x.a);qs.push(x)}
+QZ={qs,i:0,score:0,ans:null,wrong:[]}}
+function quiz(){if(!QZ)newQuiz();const z=QZ;
+const head=`${scopeSeg()}${seg("qtype",[["mix","Quiz misto"],["blind","Alla cieca"],["scheda","Scheda AIS"]],qtype,"qt")}`;
+const bindHead=()=>{bindScope(()=>{newQuiz();quiz()});$("#main").querySelectorAll("[data-qt]").forEach(b=>b.onclick=()=>{qtype=b.dataset.qt;newQuiz();quiz()})};
+if(z.i>=z.qs.length){const p=z.score/z.qs.length;const msg=p>=.9?"Pronto per l'esame.":p>=.7?"Buona preparazione: ripassa gli errori.":p>=.5?"Ci siamo quasi: torna sulle schede delle regioni sbagliate.":"Serve ancora ripasso: usa le flashcard e riprova.";
+$("#main").innerHTML=`<section class="stack">${head}<div class="flash"><span class="reg">Risultato${z.review?" · ripasso errori":""}</span><div class="q">${z.score} / ${z.qs.length}</div><p class="sub">${msg}</p>
+${z.wrong.length?`<div class="wlist"><span class="lbl">Da ripassare</span>${z.wrong.map(q=>`<div><b>${esc(q.blind?"Alla cieca":q.q)}</b><small>Risposta: ${esc(q.a)}</small></div>`).join("")}</div>`:""}
+<div class="frow">${z.wrong.length?`<button class="btn" id="qr">Ripassa gli errori (${z.wrong.length})</button>`:""}<button class="btn ${z.wrong.length?"ghost":""}" id="qn">Nuovo quiz</button>
+${ERR.length?`<button class="btn ghost" id="qa">Tutti gli errori salvati (${ERR.length})</button>`:""}</div></div></section>`;
+const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+on("qn",()=>{newQuiz();quiz()});on("qr",()=>{newQuiz(z.wrong);quiz()});on("qa",()=>{newQuiz(ERR);quiz()});bindHead();return}
+const c=z.qs[z.i];
+$("#main").innerHTML=`<section class="stack">${head}
+<div class="flash"><div class="qhead"><span class="reg">Domanda ${z.i+1} di ${z.qs.length}${z.review?" · ripasso errori":""}</span><span class="score">Punteggio ${z.score}</span></div>
+<div class="prog"><i style="width:${z.i/z.qs.length*100}%"></i></div>
+<div class="qq">${esc(c.q)}</div>
+${c.blind?`<div class="ais"><div class="ar"><span>Esame visivo</span><div>${esc(c.vis)}</div></div><div class="ar"><span>Esame olfattivo</span>${chips(c.olf)}</div><div class="ar"><span>Gusto-olfattivo</span><div>${esc(c.gus)}</div></div></div>`:""}
+<div class="opts">${c.opts.map((o,j)=>{let cls="";if(z.ans!=null){if(o===c.a)cls="ok";else if(j===z.ans)cls="ko"}return `<button class="opt ${cls}" data-o="${j}" ${z.ans!=null?"disabled":""}>${esc(o)}</button>`}).join("")}</div>
+${z.ans!=null?`<p class="exp"><b>${c.opts[z.ans]===c.a?"Esatto.":"Risposta corretta: "+esc(c.a)+"."}</b> ${esc(c.e)}</p><div class="frow"><button class="btn" id="qn">${z.i+1<z.qs.length?"Avanti →":"Vedi risultato"}</button></div>`:""}
+</div></section>`;
+$("#main").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{z.ans=+b.dataset.o;const key=c.q+c.a;
+if(c.opts[z.ans]===c.a){z.score++;ERR=ERR.filter(q=>q.q+q.a!==key)}else{z.wrong.push(c);if(!ERR.some(q=>q.q+q.a===key))ERR.push(c)}saveErr();quiz()});
+const n=document.getElementById("qn");if(n)n.onclick=()=>{z.i++;z.ans=null;quiz()};
+bindHead()}
+/* ===== sezione Scheda AIS: studio, a memoria, quiz ===== */
+let stab="studia",dr=null;
+const ordered=PAR.filter(p=>!p.free);
+function parHTML(p){const grp=p.g?`<span class="grp ${p.g}">${p.g==="m"?"Morbidezza":"Durezza"}</span>`:"";
+return `<div class="par ${p.c||""}"><h4>${esc(p.n)}${p.note?`<em>${esc(p.note)}</em>`:""}</h4>${grp}
+${p.free?`<ul>${p.v.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<ol>${p.v.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`}<p>${esc(p.h)}</p></div>`}
+function studia(){return `<div class="sch">${SCH.map(s=>`<section class="sez"><h3>${esc(s.t)}</h3><div class="pgrid">${s.p.map(parHTML).join("")}</div></section>`).join("")}
+<p class="note">Le scale vanno dal livello più basso al più alto, nell'ordine della scheda. I Descrittori non sono una scala: si indicano le famiglie di profumi riconosciute.</p></div>`}
+/* a memoria: un parametro alla volta, si toccano i termini nell'ordine giusto */
+function newDrill(order){const list=order==="caso"?sh(PAR):[...PAR];dr={order,list,i:0,pick:[],done:false,score:0}}
+function drillPool(p){if(!p.free)return sh(p.v);const others=sh(PAR.filter(q=>q.n!==p.n).flatMap(q=>q.v)).filter(x=>!p.v.includes(x)).slice(0,4);return sh([...p.v,...others])}
+function memoria(){if(!dr)newDrill("ord");const z=dr;
+if(z.i>=z.list.length){return `<div class="flash"><span class="reg">Scheda completata</span><div class="q">${z.score} / ${z.list.length}</div>
+<p class="sub">${z.score===z.list.length?"Scheda memorizzata senza errori.":"Ripeti finché tutte le voci sono giuste."}</p><div class="frow"><button class="btn" id="dn">Ricomincia</button></div></div>`}
+const p=z.list[z.i];if(!z.pool)z.pool=drillPool(p);
+const need=p.free?p.v.length:p.v.length;const sel=z.pick;
+let res="";if(z.done){const ok=p.free?sel.every(x=>p.v.includes(x))&&sel.length===p.v.length:sel.every((x,j)=>x===p.v[j]);
+res=`<p class="exp"><b>${ok?"Esatto.":"Non ancora."}</b></p>${ok?"":`<div class="sol">Ordine corretto: ${p.v.map((x,j)=>`<b>${j+1}.</b> ${esc(x)}`).join(" · ")}</div>`}<p class="sub">${esc(p.h)}</p>`}
+return `<div class="flash"><div class="qhead"><span class="reg">${esc(p.sez)} · voce ${z.i+1} di ${z.list.length}</span><span class="score">Giuste ${z.score}</span></div>
+<div class="prog"><i style="width:${z.i/z.list.length*100}%"></i></div>
+<div class="qq">${esc(p.n)}${p.note?` <span class="sub">(${esc(p.note)})</span>`:""}</div>
+<p class="sub">${p.free?`Seleziona i ${need} descrittori della scheda.`:`Tocca i ${need} termini dal più basso al più alto.`}</p>
+<div class="slots">${sel.map((x,j)=>{let c="";if(z.done)c=p.free?(p.v.includes(x)?"ok":"ko"):(x===p.v[j]?"ok":"ko");return `<span class="${c}">${p.free?"":(j+1)+". "}${esc(x)}</span>`}).join("")}</div>
+<div class="pool">${z.pool.map((x,j)=>`<button data-p="${j}" ${sel.includes(x)||z.done?"disabled":""}>${esc(x)}</button>`).join("")}</div>
+${res}
+<div class="frow">${z.done?`<button class="btn" id="dnext">${z.i+1<z.list.length?"Voce successiva →":"Vedi risultato"}</button>`:
+`<button class="btn" id="dchk" ${sel.length<need?"disabled":""}>Verifica</button><button class="btn ghost" id="dund" ${sel.length?"":"disabled"}>Annulla l'ultimo</button>`}</div></div>`}
+function schedaView(){
+$("#main").innerHTML=`<section class="stack"><div class="rhead"><h2>Scheda analitico-descrittiva</h2><span class="counts">${PAR.length} voci · ${SCH.length} sezioni</span></div>
+${seg("stab",[["studia","Studia la scheda"],["memoria","A memoria"],["quiz","Quiz sulla scheda"]],stab,"st")}
+${stab==="memoria"?seg("dord",[["ord","In ordine di scheda"],["caso","Ordine casuale"]],dr?.order||"ord","do"):""}
+${stab==="studia"?studia():memoria()}</section>`;
+$("#main").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{if(b.dataset.st==="quiz"){qtype="scheda";mode="quiz";newQuiz();render();return}stab=b.dataset.st;render()});
+$("#main").querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>{newDrill(b.dataset.do);render()});
+if(stab!=="memoria")return;const z=dr,on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+$("#main").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{z.pick.push(z.pool[+b.dataset.p]);render()});
+on("dund",()=>{z.pick.pop();render()});
+on("dchk",()=>{const p=z.list[z.i];const ok=p.free?z.pick.every(x=>p.v.includes(x)):z.pick.every((x,j)=>x===p.v[j]);if(ok)z.score++;z.done=true;render()});
+on("dnext",()=>{z.i++;z.pick=[];z.pool=null;z.done=false;render()});on("dn",()=>{newDrill(z.order);render()})}
+/* domande di quiz sulla scheda */
+const SQ=[
+()=>{const p=rnd(ordered.filter(p=>p.v.length>=3));const j=Math.floor(Math.random()*p.v.length);const a=p.v[j];
+return mk(`Completa la scala «${p.n}»: ${p.v.map((x,i)=>i===j?"___":x).join(", ")}`,a,PAR.filter(q=>q.n!==p.n).flatMap(q=>q.v).filter(x=>!p.v.includes(x)),`${p.n}: ${p.v.join(" → ")}.`)},
+()=>{const p=rnd(PAR);const x=rnd(p.v);const names=[...new Set(PAR.filter(q=>!q.v.includes(x)).map(q=>q.n+(q.note?` (${q.note})`:"")+" – "+q.sez))];
+return mk(`In quale voce della scheda si trova il termine «${x}»?`,p.n+(p.note?` (${p.note})`:"")+" – "+p.sez,names,`${p.sez} › ${p.n}: ${p.v.join(", ")}.`)},
+()=>{const p=rnd(ordered.filter(p=>p.v.length>=3));const hi=Math.random()<.5;const a=hi?p.v[p.v.length-1]:p.v[0];
+return mk(`Qual è il livello ${hi?"più alto":"più basso"} della voce «${p.n}»?`,a,p.v.filter(x=>x!==a),`${p.n}: ${p.v.join(" → ")}.`)},
+()=>{const p=rnd(ordered.filter(p=>p.v.length>=4));const a=p.v.join(" → ");const w=new Set();let t=0;while(w.size<3&&t<50){t++;const s=sh(p.v).join(" → ");if(s!==a)w.add(s)}
+return mk(`Quale sequenza della voce «${p.n}» è nell'ordine corretto?`,a,[...w],`${p.n}: ${a}.`)},
+()=>{const p=rnd(SCH[2].p.filter(q=>q.g));return mk(`Nella scheda, «${p.n}» è:`,p.g==="m"?"una morbidezza":"una durezza",["una morbidezza","una durezza","una voce dell'esame olfattivo","una considerazione finale"],`Morbidezze: Dolcezza, Alcolicità, Rotondità. Durezze: Acidità, Tannicità, Sapidità.`)},
+()=>rnd([
+{q:"Quale voce dell'esame visivo si valuta solo nei vini fermi?",a:"Consistenza",opts:sh(["Consistenza","Limpidezza","Grana bollicine","Colore"]),e:"Consistenza: Scorrevole, Consistente, Viscoso."},
+{q:"Quante voci ha l'effervescenza nell'esame visivo?",a:"4: numero catenelle, velocità ascesa, grana e persistenza bollicine",opts:sh(["4: numero catenelle, velocità ascesa, grana e persistenza bollicine","3: numero, grana e persistenza","2: grana e persistenza","5, come i livelli di qualità"]),e:"Solo per spumanti e frizzanti."},
+{q:"Quali sono i due stati evolutivi della scheda?",a:"Pronto e Maturo",opts:sh(["Pronto e Maturo","Giovane e Vecchio","Pronto, Maturo, Vecchio","Giovane e Pronto"]),e:"Considerazioni finali: Stato evolutivo."},
+{q:"Quali giudizi di qualità usa la scheda, dal più basso al più alto?",a:"Accettabile, Buono, Distinto, Ottimo, Eccellente",opts:sh(["Accettabile, Buono, Distinto, Ottimo, Eccellente","Buono, Distinto, Ottimo, Eccellente, Armonico","Sufficiente, Buono, Ottimo, Eccellente, Distinto","Accettabile, Distinto, Buono, Ottimo, Eccellente"]),e:"Si usano per qualità olfattiva, qualità gusto-olfattiva e qualità complessiva."},
+{q:"In quali voci compaiono i cinque giudizi di qualità?",a:"Qualità olfattiva, gusto-olfattiva e complessiva",opts:sh(["Qualità olfattiva, gusto-olfattiva e complessiva","Solo nella qualità complessiva","Equilibrio e armonia","Intensità e persistenza"]),e:"Tre voci di qualità, una per l'olfatto, una per il gusto, una finale."},
+{q:"La velocità di ascesa delle bollicine si valuta, nell'ordine della scheda, come:",a:"Rapida, Media, Lenta",opts:sh(["Rapida, Media, Lenta","Lenta, Media, Rapida","Scarse, Numerose, Fini","Delicata, Moderata, Vivace"]),e:"Bollicine lente e fini indicano un perlage di qualità."},
+{q:"«Empireumatico» indica profumi di:",a:"tostato, caffè, cacao, fumo",opts:sh(["tostato, caffè, cacao, fumo","crosta di pane e lievito","frutta matura","erba e ortaggi"]),e:"Crosta di pane e lievito sono «Fragrante» o «Pasticceria/Panificazione»."},
+{q:"Quanti livelli ha l'Equilibrio nella scheda?",a:"3: Poco, Mediamente, Equilibrato",opts:sh(["3: Poco, Mediamente, Equilibrato","5, come le scale gustative","2: Equilibrato e Non equilibrato","4"]),e:"Anche l'Armonia ha 3 livelli: Poco, Mediamente, Armonico."}])];
+
+$("#modes [data-m=atlas]").insertAdjacentHTML("afterend",'<button data-m="scheda">Scheda AIS</button>');
+$("#modes").querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;$("#q").value="";if(mode==="quiz"&&(!QZ||QZ.i>=QZ.qs.length))newQuiz();render()});
+/* ===== modalità app: quando l'atlante è incorporato (Google Sites) ===== */
+const EMBED=!!window.__EMBED||/googleusercontent|gstatic/.test(location.hostname);
+if(EMBED){document.documentElement.classList.add("embed");
+document.head.insertAdjacentHTML("beforeend",`<style>
+html.embed,html.embed body{height:100%;overflow:hidden}
+html.embed body{padding-block:10px 0}
+html.embed .wrap{height:100%;max-width:none;gap:10px}
+html.embed header{flex-direction:row;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom-width:1px;flex-wrap:wrap}
+html.embed header .eyebrow,html.embed header .sub,html.embed header .legend{display:none}
+html.embed h1{font-size:24px}
+html.embed header::after{content:"Ripasso AIS";font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--wine)}
+html.embed .tools{gap:6px}
+html.embed .tools input{padding:8px 10px;flex-basis:100%}
+html.embed .seg button{padding:8px 11px}
+html.embed #main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:24px;border-top:1px solid var(--line);padding-top:10px}
+html.embed .wrap>.note{display:none}
+html.embed .rhead h2{font-size:26px}
+</style>`);
+let lastView="";const _render=render;
+render=function(){const v=[mode,cty,cur,tab,stab,$("#q").value].join("|");_render();if(v!==lastView){$("#main").scrollTop=0;lastView=v}};
+document.addEventListener("click",e=>{if(e.target.closest("#qn,#dnext,#fn,#fk,#fs"))$("#main").scrollTop=0},true);}
+
+$("#q").oninput=()=>{mode="atlas";render()};
+render();
+
+</script>
+
+</body></html>
