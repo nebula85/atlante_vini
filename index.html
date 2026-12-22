@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Atlante Sommelier — Atlante dei vini</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+  <style>
+    :root{
+      color-scheme:light;
+      --bg:#f4f1f2; --paper:#fffdfd; --fg:#24161c; --muted:#6e5a63; --line:#e1d6db;
+      --wine:#7a1f3d; --white:#a8832a; --rose:#c25a78; --sparkle:#3f6f7a; --sweet:#b8661f;
+      --chip:#efe5e9; --eff:#6f9a2a; --cons:#7d4f8f; --qual:#c9466b; --band:#4b5560;
+      --display:"Bodoni Moda",Didot,"Times New Roman",serif;
+      --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+      --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+    }
+    @media (prefers-color-scheme:dark){
+      :root:not([data-theme="light"]){
+        --bg:#161013; --paper:#20181c; --fg:#f0e7eb; --muted:#ad98a2; --line:#3a2c33;
+        --wine:#e27c9c; --white:#dcb75c; --rose:#ee95ae; --sparkle:#7fb6c2; --sweet:#e59a55; --chip:#2c2127;
+        --eff:#a6cf5f; --cons:#c39ad3; --qual:#ee86a3; --band:#9aa6b2; color-scheme:dark;
+      }
+    }
+    :root[data-theme="dark"]{
+      --bg:#161013; --paper:#20181c; --fg:#f0e7eb; --muted:#ad98a2; --line:#3a2c33;
+      --wine:#e27c9c; --white:#dcb75c; --rose:#ee95ae; --sparkle:#7fb6c2; --sweet:#e59a55; --chip:#2c2127;
+      --eff:#a6cf5f; --cons:#c39ad3; --qual:#ee86a3; --band:#9aa6b2; color-scheme:dark;
+    }
+    *{box-sizing:border-box}
+    html{scroll-padding-top:calc(16px + env(safe-area-inset-top,0px))}
+    body{
+      margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); font-size:15px; line-height:1.5;
+      padding:20px max(16px,env(safe-area-inset-left,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));
+      overflow-x:clip;
+    }
+    img{max-width:100%}
+    [hidden]:not([hidden=until-found i]){display:none!important}
+    .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+    header{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--fg);padding-bottom:14px}
+    .toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--wine)}
+    h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,7vw,58px);line-height:1;margin:0;text-wrap:balance}
+    h1 i{font-weight:500;color:var(--wine)}
+    .sub{color:var(--muted);max-width:62ch;margin:0}
+    .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+    .t-R{background:var(--wine)}.t-B{background:var(--white)}.t-Ro{background:var(--rose)}.t-S{background:var(--sparkle)}.t-D{background:var(--sweet)}
+    .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .tools input{flex:1 1 220px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--fg)}
+    button{font:inherit;cursor:pointer}
+    .btn{padding:10px 14px;border-radius:8px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);font-weight:600}
+    .btn.ghost{background:transparent;color:var(--fg)}
+    .btn.small{padding:4px 10px;font-size:12px}
+    button:focus-visible,input:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+    .regions{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+    .regions button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--fg);padding:7px 12px;border-radius:999px;font-size:13px;white-space:nowrap}
+    .regions button[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+    .rhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+    .rhead h2{font-family:var(--display);font-size:clamp(28px,5vw,40px);margin:0;font-weight:500}
+    .counts{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+    .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto}
+    .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 14px;color:var(--muted);font-weight:600;white-space:nowrap}
+    .tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--wine)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+    .card h3{font-family:var(--display);font-size:20px;line-height:1.15;margin:0;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+    .card h3 .dot{transform:translateY(-2px)}
+    .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+    .v{font-weight:600}.c{color:var(--fg);font-size:14px}
+    .chips{display:flex;flex-wrap:wrap;gap:5px}
+    .chips span{background:var(--chip);border-radius:4px;padding:2px 7px;font-size:12.5px}
+    .reg{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--wine)}
+    .doclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 20px}
+    .doclist div{padding:9px 0;border-bottom:1px dashed var(--line);min-width:0}
+    .doclist b{font-family:var(--display);font-weight:500;font-size:17px;display:block}
+    .doclist small{color:var(--muted);font-size:13px}
+    .empty{color:var(--muted);font-style:italic;padding:12px 0}
+    .note{font-size:12.5px;color:var(--muted);border-left:2px solid var(--wine);padding-left:10px}
+    .flash{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:14px;min-height:300px}
+    .flash .q{font-family:var(--display);font-size:clamp(26px,5vw,38px);line-height:1.1}
+    .flash .ans{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+    .frow{display:flex;gap:8px;flex-wrap:wrap}.score{font-family:var(--mono);font-size:12px;color:var(--muted)}
+    .bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--chip);border-radius:6px;padding:10px 12px}
+    .bal h4{margin:0 0 4px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+    .bal .m h4{color:var(--sweet)}.bal .d h4{color:var(--sparkle)}
+    .mt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;font-size:12px;min-width:0}
+    .mt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mt small{grid-column:1/-1;font-size:11.5px;color:var(--fg);margin:-1px 0 3px}
+    .pips{display:inline-flex;gap:2px}.pips i{width:7px;height:7px;border-radius:50%;border:1px solid var(--muted)}
+    .m .pips i.on{background:var(--sweet);border-color:var(--sweet)}.d .pips i.on{background:var(--sparkle);border-color:var(--sparkle)}
+    .mt .na{font-size:11px;color:var(--muted);font-style:italic}
+    .stack{display:flex;flex-direction:column;gap:14px}
+    .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--fg);border-radius:8px;overflow:hidden;align-self:flex-start;max-width:100%}
+    .seg button{border:0;background:transparent;color:var(--fg);padding:9px 14px;font-weight:600;font-size:13.5px}
+    .seg button+button{border-left:1px solid var(--fg)}
+    .seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+    .rnote{margin:0;font-size:14px;max-width:75ch;color:var(--muted);border-left:2px solid var(--wine);padding-left:12px}
+    .qhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+    .prog{height:3px;background:var(--line);border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;background:var(--wine)}
+    .qq{font-family:var(--display);font-size:clamp(20px,4vw,26px);line-height:1.25;text-wrap:balance}
+    .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+    .opt{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:12px 14px;font-size:14.5px;min-width:0}
+    .opt:not([disabled]):hover{border-color:var(--wine)}
+    .opt.ok{border-color:var(--sparkle);background:color-mix(in srgb,var(--sparkle) 16%,var(--bg));font-weight:600}
+    .opt.ko{border-color:var(--wine);background:color-mix(in srgb,var(--wine) 14%,var(--bg));text-decoration:line-through}
+    .opt[disabled]{cursor:default}
+    .exp{margin:0;font-size:14px}
+    .ais{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
+    .ar{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;font-size:13.5px}
+    .ar>span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--wine)}
+    .serv{display:grid;gap:6px;font-size:13.5px;border-top:1px dashed var(--line);padding-top:8px}
+    .wlist{display:flex;flex-direction:column}.wlist div{padding:7px 0;border-bottom:1px dashed var(--line)}.wlist b{display:block;font-weight:600;font-size:14px}.wlist small{color:var(--muted)}
+    .known h3::after{content:"✓";color:var(--sparkle);font-family:var(--body);font-size:14px}
+    .sch{display:flex;flex-direction:column;gap:14px}
+    .sez{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+    .sez>h3{margin:0;padding:8px 14px;background:var(--band);color:var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+    .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+    .par{padding:10px 14px;border-top:1px solid var(--line);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
+    .par h4{margin:0;font-family:var(--display);font-size:18px;font-weight:500}
+    .par h4 em{font-family:var(--body);font-style:normal;font-size:11px;color:var(--muted);margin-left:6px}
+    .par ol,.par ul{margin:0;padding-left:20px;font-size:14px}
+    .par p{margin:0;font-size:12.5px;color:var(--muted)}
+    .par.eff{box-shadow:inset 4px 0 0 var(--eff)}.par.cons{box-shadow:inset 4px 0 0 var(--cons)}.par.qual,.par.qual2{box-shadow:inset 4px 0 0 var(--qual)}
+    .grp{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}.grp.m{color:var(--sweet)}.grp.d{color:var(--sparkle)}
+    .slots{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;border:1px dashed var(--line);border-radius:8px}
+    .slots span{background:var(--fg);color:var(--bg);border-radius:6px;padding:5px 9px;font-size:13.5px}
+    .slots span.ok{background:var(--sparkle)}.slots span.ko{background:var(--wine)}
+    .pool{display:flex;flex-wrap:wrap;gap:6px}
+    .pool button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:7px 11px;font-size:14px}
+    .pool button[disabled]{opacity:.3}.pool button.sel{background:var(--fg);color:var(--bg)}
+    .sol{font-size:14px}.sol b{color:var(--sparkle)}
+    @media (max-width:600px){.bal{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="toprow">
+        <span class="eyebrow">Ripasso esame sommelier · Italia · Francia</span>
+        <button class="btn ghost small" id="themeToggle" type="button">Tema auto</button>
+      </div>
+      <h1>Atlante <i>dei vini</i></h1>
+      <p class="sub">Regione per regione, in Italia e in Francia: denominazioni principali, uvaggi, scheda AIS, servizio, abbinamento, elenchi DOC/AOC, vitigni, flashcard, quiz e degustazione alla cieca.</p>
+      <div class="legend">
+        <span><i class="dot t-R"></i>Rosso</span><span><i class="dot t-B"></i>Bianco</span><span><i class="dot t-Ro"></i>Rosato</span><span><i class="dot t-S"></i>Spumante</span><span><i class="dot t-D"></i>Dolce/passito</span>
+      </div>
+    </header>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Cerca vino, vitigno o sentore (es. Aglianico, catrame, Glera)" aria-label="Cerca">
+      <div class="seg" id="modes">
+        <button data-m="atlas">Atlante</button>
+        <button data-m="scheda">Scheda AIS</button>
+        <button data-m="flash">Flashcard</button>
+        <button data-m="quiz">Quiz</button>
+      </div>
+    </div>
+    <div class="seg" id="country" aria-label="Paese"></div>
+    <nav class="regions" id="regions" aria-label="Regioni"></nav>
+    <main id="main"></main>
+    <p class="note">Dati da disciplinari e cahiers des charges (aggiornamento 2025). Per sottozone e menzioni ufficiali verifica sempre i disciplinari.</p>
+  </div>
+  <script>
+    const root=document.documentElement, tBtn=document.getElementById("themeToggle");
+    let themePref=localStorage.getItem("atlante_theme")||"auto";
+    function applyTheme(){
+      if(themePref==="auto"){root.removeAttribute("data-theme");tBtn.textContent="Tema: Auto"}
+      else{root.setAttribute("data-theme",themePref);tBtn.textContent=themePref==="dark"?"Tema: Scuro":"Tema: Chiaro"}
+    }
+    tBtn.onclick=()=>{themePref=themePref==="auto"?"light":themePref==="light"?"dark":"auto";localStorage.setItem("atlante_theme",themePref);applyTheme()};
+    applyTheme();
+  </script>
+  <!-- Incolla qui i blocchi const R, MD, F, TQ, SV, SCH e la logica JS del file sia_sito.docx senza window.__EMBED -->
+</body>
+</html>
